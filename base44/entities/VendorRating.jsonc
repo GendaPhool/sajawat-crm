@@ -1,0 +1,47 @@
+{
+  "name": "VendorRating",
+  "type": "object",
+  "properties": {
+    "vendor_id": {
+      "type": "string",
+      "title": "Vendor ID"
+    },
+    "event_id": {
+      "type": "string",
+      "title": "Event ID"
+    },
+    "quality_rating": {
+      "type": "number",
+      "title": "Quality Rating",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "punctuality_rating": {
+      "type": "number",
+      "title": "Punctuality Rating",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "professionalism_rating": {
+      "type": "number",
+      "title": "Professionalism Rating",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "overall_rating": {
+      "type": "number",
+      "title": "Overall Rating",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "review": {
+      "type": "string",
+      "title": "Review"
+    }
+  },
+  "required": [
+    "vendor_id",
+    "event_id",
+    "overall_rating"
+  ]
+}

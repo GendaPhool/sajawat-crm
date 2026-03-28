@@ -1,0 +1,138 @@
+{
+  "name": "Event",
+  "type": "object",
+  "properties": {
+    "event_name": {
+      "type": "string",
+      "title": "Event Name"
+    },
+    "client_name": {
+      "type": "string",
+      "title": "Client Name"
+    },
+    "client_phone": {
+      "type": "string",
+      "title": "Client Phone"
+    },
+    "client_email": {
+      "type": "string",
+      "title": "Client Email"
+    },
+    "lead_id": {
+      "type": "string",
+      "title": "Lead ID"
+    },
+    "event_location": {
+      "type": "string",
+      "title": "Event Location"
+    },
+    "venue": {
+      "type": "string",
+      "title": "Venue"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Start Date"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "title": "End Date"
+    },
+    "guest_count": {
+      "type": "number",
+      "title": "Guest Count"
+    },
+    "event_manager": {
+      "type": "string",
+      "title": "Event Manager"
+    },
+    "event_status": {
+      "type": "string",
+      "title": "Event Status",
+      "enum": [
+        "Planning",
+        "Confirmed",
+        "In Execution",
+        "Completed"
+      ],
+      "default": "Planning"
+    },
+    "total_event_value": {
+      "type": "number",
+      "title": "Total Event Value"
+    },
+    "amount_received": {
+      "type": "number",
+      "title": "Amount Received",
+      "default": 0
+    },
+    "estimated_cost": {
+      "type": "number",
+      "title": "Estimated Cost",
+      "default": 0
+    },
+    "payment_status": {
+      "type": "string",
+      "title": "Payment Status",
+      "enum": [
+        "Deposit Pending",
+        "Part Payment Pending",
+        "Final Payment Pending",
+        "Fully Paid"
+      ],
+      "default": "Deposit Pending"
+    },
+    "payment_due_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Payment Due Date"
+    },
+    "expense_entry_status": {
+      "type": "string",
+      "title": "Expense Entry Status",
+      "enum": [
+        "No Expenses Entered",
+        "Partially Entered",
+        "Fully Entered"
+      ],
+      "default": "No Expenses Entered"
+    },
+    "accounting_status": {
+      "type": "string",
+      "title": "Accounting Status",
+      "enum": [
+        "Reconciliation Pending",
+        "Vendor Payments Pending",
+        "Accounting Complete"
+      ],
+      "default": "Reconciliation Pending"
+    },
+    "financial_status": {
+      "type": "string",
+      "title": "Financial Status",
+      "enum": [
+        "Collection Pending",
+        "Expense Entry Pending",
+        "Accounting Pending",
+        "Profit Realized",
+        "Closed"
+      ],
+      "default": "Collection Pending"
+    },
+    "sales_owner": {
+      "type": "string",
+      "title": "Sales Owner"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "event_name",
+    "client_name",
+    "start_date"
+  ]
+}

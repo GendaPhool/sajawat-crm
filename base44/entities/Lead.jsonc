@@ -1,0 +1,94 @@
+{
+  "name": "Lead",
+  "type": "object",
+  "properties": {
+    "client_name": {
+      "type": "string",
+      "title": "Client Name"
+    },
+    "phone": {
+      "type": "string",
+      "title": "Phone"
+    },
+    "email": {
+      "type": "string",
+      "title": "Email"
+    },
+    "city": {
+      "type": "string",
+      "title": "City"
+    },
+    "event_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Event Date"
+    },
+    "event_type": {
+      "type": "string",
+      "title": "Event Type",
+      "enum": [
+        "Wedding",
+        "Destination Wedding",
+        "Engagement",
+        "Reception",
+        "Corporate Event",
+        "Birthday",
+        "Anniversary",
+        "Other"
+      ]
+    },
+    "guest_count": {
+      "type": "number",
+      "title": "Guest Count"
+    },
+    "estimated_budget": {
+      "type": "number",
+      "title": "Estimated Budget"
+    },
+    "lead_source": {
+      "type": "string",
+      "title": "Lead Source",
+      "enum": [
+        "Meta Ads",
+        "Instagram",
+        "Website",
+        "Google Sheets",
+        "Referral",
+        "Walk-in",
+        "Manual Entry"
+      ]
+    },
+    "lead_owner": {
+      "type": "string",
+      "title": "Lead Owner"
+    },
+    "lead_status": {
+      "type": "string",
+      "title": "Lead Status",
+      "enum": [
+        "New Lead",
+        "Contacted",
+        "Meeting Scheduled",
+        "Proposal Sent",
+        "Negotiation",
+        "Converted to Event",
+        "Lost"
+      ],
+      "default": "New Lead"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    },
+    "next_follow_up": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Next Follow-up"
+    }
+  },
+  "required": [
+    "client_name",
+    "phone",
+    "lead_status"
+  ]
+}

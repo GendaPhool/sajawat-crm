@@ -1,0 +1,78 @@
+{
+  "name": "Vendor",
+  "type": "object",
+  "properties": {
+    "vendor_name": {
+      "type": "string",
+      "title": "Vendor Name"
+    },
+    "category": {
+      "type": "string",
+      "title": "Category",
+      "enum": [
+        "Decor",
+        "Venue",
+        "Catering",
+        "Photography",
+        "Videography",
+        "Travel",
+        "Artists",
+        "Logistics",
+        "Florist",
+        "Lighting",
+        "Sound",
+        "Makeup",
+        "Other"
+      ]
+    },
+    "city": {
+      "type": "string",
+      "title": "City"
+    },
+    "contact_person": {
+      "type": "string",
+      "title": "Contact Person"
+    },
+    "phone": {
+      "type": "string",
+      "title": "Phone"
+    },
+    "email": {
+      "type": "string",
+      "title": "Email"
+    },
+    "price_range": {
+      "type": "string",
+      "title": "Price Range",
+      "enum": [
+        "Budget",
+        "Mid-Range",
+        "Premium",
+        "Luxury"
+      ]
+    },
+    "avg_rating": {
+      "type": "number",
+      "title": "Average Rating",
+      "default": 0
+    },
+    "events_worked": {
+      "type": "number",
+      "title": "Events Worked",
+      "default": 0
+    },
+    "total_paid": {
+      "type": "number",
+      "title": "Total Amount Paid",
+      "default": 0
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "vendor_name",
+    "category"
+  ]
+}

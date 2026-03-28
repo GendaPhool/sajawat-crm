@@ -1,0 +1,44 @@
+{
+  "name": "FileAttachment",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "title": "Event ID"
+    },
+    "function_id": {
+      "type": "string",
+      "title": "Function ID"
+    },
+    "file_name": {
+      "type": "string",
+      "title": "File Name"
+    },
+    "file_url": {
+      "type": "string",
+      "title": "File URL"
+    },
+    "file_category": {
+      "type": "string",
+      "title": "File Category",
+      "enum": [
+        "Decor Design",
+        "Vendor Quotation",
+        "Contract",
+        "Floor Plan",
+        "Reference Image",
+        "Invoice",
+        "Other"
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "event_id",
+    "file_name",
+    "file_url"
+  ]
+}

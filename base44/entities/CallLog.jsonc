@@ -1,0 +1,41 @@
+{
+  "name": "CallLog",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "title": "Event ID"
+    },
+    "lead_id": {
+      "type": "string",
+      "title": "Lead ID"
+    },
+    "call_date": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Call Date"
+    },
+    "person_contacted": {
+      "type": "string",
+      "title": "Person Contacted"
+    },
+    "call_notes": {
+      "type": "string",
+      "title": "Call Notes"
+    },
+    "follow_up_required": {
+      "type": "boolean",
+      "title": "Follow-up Required",
+      "default": false
+    },
+    "next_call_date": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Next Call Date"
+    }
+  },
+  "required": [
+    "call_date",
+    "person_contacted"
+  ]
+}

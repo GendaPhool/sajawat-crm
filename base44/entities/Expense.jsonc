@@ -1,0 +1,79 @@
+{
+  "name": "Expense",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "title": "Event ID"
+    },
+    "function_id": {
+      "type": "string",
+      "title": "Function ID"
+    },
+    "expense_category": {
+      "type": "string",
+      "title": "Expense Category",
+      "enum": [
+        "Decor",
+        "Venue",
+        "Catering",
+        "Photography",
+        "Travel",
+        "Artists",
+        "Logistics",
+        "Miscellaneous"
+      ]
+    },
+    "vendor_name": {
+      "type": "string",
+      "title": "Vendor Name"
+    },
+    "vendor_id": {
+      "type": "string",
+      "title": "Vendor ID"
+    },
+    "amount": {
+      "type": "number",
+      "title": "Amount"
+    },
+    "payment_status": {
+      "type": "string",
+      "title": "Payment Status",
+      "enum": [
+        "Pending",
+        "Partially Paid",
+        "Paid"
+      ],
+      "default": "Pending"
+    },
+    "payment_method": {
+      "type": "string",
+      "title": "Payment Method",
+      "enum": [
+        "Cash",
+        "Bank Transfer",
+        "UPI",
+        "Cheque",
+        "Credit Card"
+      ]
+    },
+    "invoice_url": {
+      "type": "string",
+      "title": "Invoice Attachment"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    },
+    "expense_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Expense Date"
+    }
+  },
+  "required": [
+    "event_id",
+    "expense_category",
+    "amount"
+  ]
+}

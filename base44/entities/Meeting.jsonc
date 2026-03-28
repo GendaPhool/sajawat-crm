@@ -1,0 +1,57 @@
+{
+  "name": "Meeting",
+  "type": "object",
+  "properties": {
+    "lead_id": {
+      "type": "string",
+      "title": "Lead ID"
+    },
+    "lead_name": {
+      "type": "string",
+      "title": "Lead Name"
+    },
+    "meeting_type": {
+      "type": "string",
+      "title": "Meeting Type",
+      "enum": [
+        "Call",
+        "Video Call",
+        "In-person"
+      ]
+    },
+    "meeting_date": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Meeting Date & Time"
+    },
+    "meeting_owner": {
+      "type": "string",
+      "title": "Meeting Owner"
+    },
+    "meeting_notes": {
+      "type": "string",
+      "title": "Meeting Notes"
+    },
+    "meeting_outcome": {
+      "type": "string",
+      "title": "Meeting Outcome",
+      "enum": [
+        "Scheduled",
+        "Completed - Positive",
+        "Completed - Needs Follow-up",
+        "Completed - Not Interested",
+        "Cancelled",
+        "No Show"
+      ]
+    },
+    "location": {
+      "type": "string",
+      "title": "Location"
+    }
+  },
+  "required": [
+    "lead_name",
+    "meeting_type",
+    "meeting_date"
+  ]
+}
