@@ -66,15 +66,16 @@
       "type": "string",
       "title": "Lead Status",
       "enum": [
-        "New Lead",
-        "Contacted",
-        "Meeting Scheduled",
-        "Proposal Sent",
-        "Negotiation",
-        "Converted to Event",
+        "Fresh",
+        "Converted to Opportunity",
+        "Won",
         "Lost"
       ],
-      "default": "New Lead"
+      "default": "Fresh"
+    },
+    "loss_reason": {
+      "type": "string",
+      "title": "Loss Reason"
     },
     "notes": {
       "type": "string",

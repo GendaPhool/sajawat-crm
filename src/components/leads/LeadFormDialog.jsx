@@ -6,10 +6,12 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
+const STATUSES = ["Fresh", "Converted to Opportunity", "Won", "Lost"];
+
 const defaultLead = {
   client_name: "", phone: "", email: "", city: "", event_date: "",
   event_type: "", guest_count: "", estimated_budget: "", lead_source: "",
-  lead_owner: "", lead_status: "New Lead", notes: ""
+  lead_owner: "", lead_status: "Fresh", notes: "", loss_reason: ""
 };
 
 export default function LeadFormDialog({ open, onOpenChange, lead, onSave }) {
@@ -27,12 +29,11 @@ export default function LeadFormDialog({ open, onOpenChange, lead, onSave }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
-    const data = {
+    await onSave({
       ...form,
       guest_count: form.guest_count ? Number(form.guest_count) : undefined,
       estimated_budget: form.estimated_budget ? Number(form.estimated_budget) : undefined,
-    };
-    await onSave(data);
+    });
     setSaving(false);
   };
 
@@ -80,8 +81,8 @@ export default function LeadFormDialog({ open, onOpenChange, lead, onSave }) {
               <Input type="number" value={form.guest_count} onChange={e => setForm(f => ({ ...f, guest_count: e.target.value }))} />
             </div>
             <div>
-              <Label>Estimated Budget</Label>
-              <Input type="number" value={form.estimated_budget} onChange={e => setForm(f => ({ ...f, estimated_budget: e.target.value }))} placeholder="₹" />
+              <Label>Estimated Budget (₹)</Label>
+              <Input type="number" value={form.estimated_budget} onChange={e => setForm(f => ({ ...f, estimated_budget: e.target.value }))} />
             </div>
             <div>
               <Label>Lead Source</Label>
@@ -99,16 +100,20 @@ export default function LeadFormDialog({ open, onOpenChange, lead, onSave }) {
               <Select value={form.lead_status} onValueChange={v => setForm(f => ({ ...f, lead_status: v }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {["New Lead", "Contacted", "Meeting Scheduled", "Proposal Sent", "Negotiation", "Converted to Event", "Lost"].map(s => (
-                    <SelectItem key={s} value={s}>{s}</SelectItem>
-                  ))}
+                  {STATUSES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
-            <div>
+            <div className="col-span-2">
               <Label>Lead Owner</Label>
               <Input value={form.lead_owner} onChange={e => setForm(f => ({ ...f, lead_owner: e.target.value }))} />
             </div>
+            {form.lead_status === "Lost" && (
+              <div className="col-span-2">
+                <Label>Loss Reason</Label>
+                <Input value={form.loss_reason} onChange={e => setForm(f => ({ ...f, loss_reason: e.target.value }))} placeholder="Why was this lead lost?" />
+              </div>
+            )}
             <div className="col-span-2">
               <Label>Notes</Label>
               <Textarea value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} rows={3} />

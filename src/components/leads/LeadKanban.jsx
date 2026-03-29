@@ -1,16 +1,12 @@
-import StatusBadge from "../StatusBadge";
 import CurrencyDisplay from "../CurrencyDisplay";
 import { cn } from "@/lib/utils";
 
-const stages = ["New Lead", "Contacted", "Meeting Scheduled", "Proposal Sent", "Negotiation", "Converted to Event", "Lost"];
+const stages = ["Fresh", "Converted to Opportunity", "Won", "Lost"];
 
 const stageColors = {
-  "New Lead": "border-t-blue-500",
-  "Contacted": "border-t-cyan-500",
-  "Meeting Scheduled": "border-t-purple-500",
-  "Proposal Sent": "border-t-amber-500",
-  "Negotiation": "border-t-orange-500",
-  "Converted to Event": "border-t-green-500",
+  "Fresh": "border-t-blue-500",
+  "Converted to Opportunity": "border-t-purple-500",
+  "Won": "border-t-green-500",
   "Lost": "border-t-red-500",
 };
 
@@ -36,17 +32,17 @@ export default function LeadKanban({ leads, onEdit, onStatusChange }) {
                     className="rounded-lg bg-background border border-border p-3 cursor-pointer hover:shadow-md transition-shadow"
                   >
                     <p className="text-sm font-medium">{lead.client_name}</p>
-                    <p className="text-xs text-muted-foreground mt-1">{lead.event_type || "No type"} • {lead.city || "No city"}</p>
-                    {lead.estimated_budget && (
-                      <p className="text-xs font-semibold text-primary mt-2">
-                        <CurrencyDisplay amount={lead.estimated_budget} />
-                      </p>
+                    <p className="text-xs text-muted-foreground mt-1">{lead.event_type || "No type"} {lead.city ? `• ${lead.city}` : ""}</p>
+                    {lead.estimated_budget > 0 && (
+                      <p className="text-xs font-semibold text-primary mt-2"><CurrencyDisplay amount={lead.estimated_budget} /></p>
                     )}
-                    {lead.event_date && (
-                      <p className="text-xs text-muted-foreground mt-1">{lead.event_date}</p>
-                    )}
+                    {lead.event_date && <p className="text-xs text-muted-foreground mt-1">📅 {lead.event_date}</p>}
+                    {lead.lead_owner && <p className="text-xs text-muted-foreground mt-1">👤 {lead.lead_owner}</p>}
                   </div>
                 ))}
+                {stageLeads.length === 0 && (
+                  <p className="text-xs text-muted-foreground text-center py-6">No leads here</p>
+                )}
               </div>
             </div>
           </div>

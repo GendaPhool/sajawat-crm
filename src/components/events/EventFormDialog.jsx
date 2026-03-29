@@ -10,8 +10,11 @@ const defaultEvent = {
   event_name: "", client_name: "", client_phone: "", client_email: "",
   event_location: "", venue: "", start_date: "", end_date: "",
   guest_count: "", event_manager: "", event_status: "Planning",
-  total_event_value: "", estimated_cost: "", sales_owner: "", notes: ""
+  total_event_value: "", estimated_cost: "", sales_owner: "", notes: "",
+  payment_due_date: "", loss_reason: ""
 };
+
+const EVENT_STATUSES = ["Planning", "Confirmed", "In Execution", "Completed", "Lost"];
 
 export default function EventFormDialog({ open, onOpenChange, event, onSave }) {
   const [form, setForm] = useState(defaultEvent);
@@ -19,12 +22,7 @@ export default function EventFormDialog({ open, onOpenChange, event, onSave }) {
 
   useEffect(() => {
     if (event) {
-      setForm({
-        ...defaultEvent, ...event,
-        guest_count: event.guest_count || "",
-        total_event_value: event.total_event_value || "",
-        estimated_cost: event.estimated_cost || "",
-      });
+      setForm({ ...defaultEvent, ...event, guest_count: event.guest_count || "", total_event_value: event.total_event_value || "", estimated_cost: event.estimated_cost || "" });
     } else {
       setForm(defaultEvent);
     }
@@ -33,13 +31,12 @@ export default function EventFormDialog({ open, onOpenChange, event, onSave }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
-    const data = {
+    await onSave({
       ...form,
       guest_count: form.guest_count ? Number(form.guest_count) : undefined,
       total_event_value: form.total_event_value ? Number(form.total_event_value) : undefined,
       estimated_cost: form.estimated_cost ? Number(form.estimated_cost) : undefined,
-    };
-    await onSave(data);
+    });
     setSaving(false);
   };
 
@@ -68,7 +65,7 @@ export default function EventFormDialog({ open, onOpenChange, event, onSave }) {
               <Input value={form.client_email} onChange={e => setForm(f => ({ ...f, client_email: e.target.value }))} />
             </div>
             <div>
-              <Label>Location</Label>
+              <Label>Location / City</Label>
               <Input value={form.event_location} onChange={e => setForm(f => ({ ...f, event_location: e.target.value }))} />
             </div>
             <div>
@@ -88,16 +85,20 @@ export default function EventFormDialog({ open, onOpenChange, event, onSave }) {
               <Input type="number" value={form.guest_count} onChange={e => setForm(f => ({ ...f, guest_count: e.target.value }))} />
             </div>
             <div>
-              <Label>Status</Label>
+              <Label>Event Status</Label>
               <Select value={form.event_status} onValueChange={v => setForm(f => ({ ...f, event_status: v }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {["Planning", "Confirmed", "In Execution", "Completed"].map(s => (
-                    <SelectItem key={s} value={s}>{s}</SelectItem>
-                  ))}
+                  {EVENT_STATUSES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
+            {form.event_status === "Lost" && (
+              <div className="col-span-2">
+                <Label>Loss Reason</Label>
+                <Input value={form.loss_reason} onChange={e => setForm(f => ({ ...f, loss_reason: e.target.value }))} placeholder="Why was this event lost?" />
+              </div>
+            )}
             <div>
               <Label>Total Event Value (₹)</Label>
               <Input type="number" value={form.total_event_value} onChange={e => setForm(f => ({ ...f, total_event_value: e.target.value }))} />
@@ -105,6 +106,10 @@ export default function EventFormDialog({ open, onOpenChange, event, onSave }) {
             <div>
               <Label>Estimated Cost (₹)</Label>
               <Input type="number" value={form.estimated_cost} onChange={e => setForm(f => ({ ...f, estimated_cost: e.target.value }))} />
+            </div>
+            <div>
+              <Label>Payment Due Date</Label>
+              <Input type="date" value={form.payment_due_date} onChange={e => setForm(f => ({ ...f, payment_due_date: e.target.value }))} />
             </div>
             <div>
               <Label>Event Manager</Label>

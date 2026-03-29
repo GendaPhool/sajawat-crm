@@ -2,6 +2,9 @@ import { cn } from "@/lib/utils";
 
 const statusColors = {
   "New Lead": "bg-blue-100 text-blue-700",
+  "Fresh": "bg-sky-100 text-sky-700",
+  "Converted to Opportunity": "bg-purple-100 text-purple-700",
+  "Won": "bg-green-100 text-green-700",
   "Contacted": "bg-cyan-100 text-cyan-700",
   "Meeting Scheduled": "bg-purple-100 text-purple-700",
   "Proposal Sent": "bg-amber-100 text-amber-700",
@@ -31,6 +34,9 @@ const statusColors = {
   "Accounting Pending": "bg-orange-100 text-orange-700",
   "Profit Realized": "bg-green-100 text-green-700",
   "Closed": "bg-gray-100 text-gray-600",
+  "No Expenses Entered": "bg-red-100 text-red-700",
+  "Partially Entered": "bg-amber-100 text-amber-700",
+  "Fully Entered": "bg-green-100 text-green-700",
   "Low": "bg-gray-100 text-gray-600",
   "Medium": "bg-blue-100 text-blue-700",
   "High": "bg-orange-100 text-orange-700",

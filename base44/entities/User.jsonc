@@ -9,7 +9,6 @@
         "admin",
         "sales_manager",
         "event_planner",
-        "finance_manager",
         "team_member"
       ],
       "default": "team_member"

@@ -7,11 +7,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 
 const defaultMeeting = {
-  lead_name: "", meeting_type: "Call", meeting_date: "",
+  lead_id: "", lead_name: "", meeting_type: "Call", meeting_date: "",
   meeting_owner: "", meeting_notes: "", meeting_outcome: "Scheduled", location: ""
 };
 
-export default function MeetingFormDialog({ open, onOpenChange, meeting, onSave }) {
+export default function MeetingFormDialog({ open, onOpenChange, meeting, onSave, leads = [] }) {
   const [form, setForm] = useState(defaultMeeting);
   const [saving, setSaving] = useState(false);
 
@@ -30,13 +30,29 @@ export default function MeetingFormDialog({ open, onOpenChange, meeting, onSave 
     setSaving(false);
   };
 
+  const handleLeadSelect = (leadId) => {
+    const lead = leads.find(l => l.id === leadId);
+    setForm(f => ({ ...f, lead_id: leadId, lead_name: lead?.client_name || f.lead_name }));
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display">{meeting ? "Edit Meeting" : "Schedule Meeting"}</DialogTitle>
+          <DialogTitle className="font-display">{meeting?.id ? "Edit Meeting" : "Schedule Meeting"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
+          {leads.length > 0 && (
+            <div>
+              <Label>Select Lead (optional)</Label>
+              <Select value={form.lead_id} onValueChange={handleLeadSelect}>
+                <SelectTrigger><SelectValue placeholder="Choose an existing lead..." /></SelectTrigger>
+                <SelectContent>
+                  {leads.map(l => <SelectItem key={l.id} value={l.id}>{l.client_name} — {l.lead_status}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
           <div>
             <Label>Lead / Client Name *</Label>
             <Input value={form.lead_name} onChange={e => setForm(f => ({ ...f, lead_name: e.target.value }))} required />
@@ -81,7 +97,7 @@ export default function MeetingFormDialog({ open, onOpenChange, meeting, onSave 
           </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={saving}>{saving ? "Saving..." : meeting ? "Update" : "Schedule"}</Button>
+            <Button type="submit" disabled={saving}>{saving ? "Saving..." : meeting?.id ? "Update" : "Schedule"}</Button>
           </div>
         </form>
       </DialogContent>

@@ -55,9 +55,14 @@
         "Planning",
         "Confirmed",
         "In Execution",
-        "Completed"
+        "Completed",
+        "Lost"
       ],
       "default": "Planning"
+    },
+    "loss_reason": {
+      "type": "string",
+      "title": "Loss Reason"
     },
     "total_event_value": {
       "type": "number",

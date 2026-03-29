@@ -41,6 +41,14 @@
       "type": "string",
       "title": "Email"
     },
+    "second_contact_name": {
+      "type": "string",
+      "title": "Second Contact Name"
+    },
+    "second_contact_phone": {
+      "type": "string",
+      "title": "Second Contact Phone"
+    },
     "price_range": {
       "type": "string",
       "title": "Price Range",
@@ -65,6 +73,26 @@
       "type": "number",
       "title": "Total Amount Paid",
       "default": 0
+    },
+    "gst_number": {
+      "type": "string",
+      "title": "GST Number"
+    },
+    "bank_account_name": {
+      "type": "string",
+      "title": "Bank Account Name"
+    },
+    "bank_account_number": {
+      "type": "string",
+      "title": "Bank Account Number"
+    },
+    "ifsc_code": {
+      "type": "string",
+      "title": "IFSC Code"
+    },
+    "office_address": {
+      "type": "string",
+      "title": "Office Address"
     },
     "notes": {
       "type": "string",

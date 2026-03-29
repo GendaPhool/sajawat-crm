@@ -4,12 +4,13 @@ import { Link } from "react-router-dom";
 import { Plus, PartyPopper, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import StatusBadge from "../components/StatusBadge";
 import EmptyState from "../components/EmptyState";
 import CurrencyDisplay from "../components/CurrencyDisplay";
 import EventFormDialog from "../components/events/EventFormDialog";
 import { format } from "date-fns";
+
+const ALL_STATUSES = ["Planning", "Confirmed", "In Execution", "Completed", "Lost"];
 
 export default function Events() {
   const [events, setEvents] = useState([]);
@@ -64,22 +65,25 @@ export default function Events() {
         </Button>
       </div>
 
+      {/* Chip Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input placeholder="Search events..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
         </div>
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-48">
-            <SelectValue placeholder="Filter by status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Statuses</SelectItem>
-            {["Planning", "Confirmed", "In Execution", "Completed"].map(s => (
-              <SelectItem key={s} value={s}>{s}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => setStatusFilter("all")}
+            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${statusFilter === "all" ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:bg-secondary"}`}
+          >All</button>
+          {ALL_STATUSES.map(s => (
+            <button
+              key={s}
+              onClick={() => setStatusFilter(s)}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${statusFilter === s ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:bg-secondary"}`}
+            >{s}</button>
+          ))}
+        </div>
       </div>
 
       {filtered.length === 0 ? (
@@ -95,9 +99,9 @@ export default function Events() {
                 </div>
                 <StatusBadge status={event.event_status} />
               </div>
-              <div className="space-y-1.5 text-xs text-muted-foreground">
-                {event.venue && <p>📍 {event.venue}, {event.event_location}</p>}
-                <p>📅 {format(new Date(event.start_date), "MMM d")} {event.end_date ? `- ${format(new Date(event.end_date), "MMM d, yyyy")}` : ""}</p>
+              <div className="space-y-1 text-xs text-muted-foreground">
+                {event.venue && <p>📍 {event.venue}{event.event_location ? `, ${event.event_location}` : ""}</p>}
+                <p>📅 {format(new Date(event.start_date), "MMM d")}{event.end_date ? ` – ${format(new Date(event.end_date), "MMM d, yyyy")}` : ""}</p>
                 {event.guest_count && <p>👥 {event.guest_count} guests</p>}
               </div>
               <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
@@ -105,7 +109,7 @@ export default function Events() {
                   <p className="text-xs text-muted-foreground">Event Value</p>
                   <p className="text-sm font-bold"><CurrencyDisplay amount={event.total_event_value} /></p>
                 </div>
-                <StatusBadge status={event.financial_status || "Collection Pending"} />
+                <StatusBadge status={event.payment_status || "Deposit Pending"} />
               </div>
             </Link>
           ))}
