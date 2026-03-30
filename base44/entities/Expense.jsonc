@@ -21,6 +21,12 @@
         "Travel",
         "Artists",
         "Logistics",
+        "Tenthouse",
+        "Labour",
+        "Flowers",
+        "Props",
+        "Services",
+        "Food",
         "Miscellaneous"
       ]
     },
@@ -51,11 +57,15 @@
       "title": "Payment Method",
       "enum": [
         "Cash",
-        "Bank Transfer",
         "UPI",
-        "Cheque",
-        "Credit Card"
+        "Card",
+        "Bank Transfer",
+        "Direct from Client"
       ]
+    },
+    "expense_made_by": {
+      "type": "string",
+      "title": "Expense Made By"
     },
     "invoice_url": {
       "type": "string",

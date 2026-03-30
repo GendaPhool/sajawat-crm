@@ -16,6 +16,7 @@ import VendorDetail from './pages/VendorDetail';
 import Expenses from './pages/Expenses';
 import Finance from './pages/Finance';
 import CalendarPage from './pages/CalendarPage';
+import ToDo from './pages/ToDo';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -54,6 +55,7 @@ const AuthenticatedApp = () => {
         <Route path="/expenses" element={<Expenses />} />
         <Route path="/finance" element={<Finance />} />
         <Route path="/calendar" element={<CalendarPage />} />
+        <Route path="/todo" element={<ToDo />} />
         <Route path="*" element={<PageNotFound />} />
       </Route>
     </Routes>

@@ -8,10 +8,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const defaultVendor = {
-  vendor_name: "", category: "Decor", city: "", contact_person: "",
+  vendor_name: "", category: "Decor", city: "", state: "", pin_code: "", contact_person: "",
   phone: "", email: "", second_contact_name: "", second_contact_phone: "",
   price_range: "Mid-Range", gst_number: "", bank_account_name: "",
-  bank_account_number: "", ifsc_code: "", office_address: "", notes: ""
+  bank_account_number: "", ifsc_code: "", upi_id: "", office_address: "", notes: ""
 };
 
 export default function VendorFormDialog({ open, onOpenChange, vendor, onSave }) {
@@ -70,7 +70,11 @@ export default function VendorFormDialog({ open, onOpenChange, vendor, onSave })
                   </Select>
                 </div>
               </div>
-              <div><Label>City</Label><Input {...f("city")} /></div>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="col-span-1"><Label>City</Label><Input {...f("city")} /></div>
+                <div><Label>State</Label><Input {...f("state")} /></div>
+                <div><Label>PIN Code</Label><Input {...f("pin_code")} /></div>
+              </div>
               <div className="grid grid-cols-2 gap-4">
                 <div><Label>Primary Contact</Label><Input {...f("contact_person")} /></div>
                 <div><Label>Primary Phone</Label><Input {...f("phone")} /></div>
@@ -88,6 +92,7 @@ export default function VendorFormDialog({ open, onOpenChange, vendor, onSave })
               <div><Label>Bank Account Name</Label><Input {...f("bank_account_name")} /></div>
               <div><Label>Bank Account Number</Label><Input {...f("bank_account_number")} /></div>
               <div><Label>IFSC Code</Label><Input {...f("ifsc_code")} placeholder="SBIN0000123" /></div>
+              <div><Label>UPI ID</Label><Input {...f("upi_id")} placeholder="vendor@upi" /></div>
             </TabsContent>
           </Tabs>
           <div className="flex justify-end gap-2">

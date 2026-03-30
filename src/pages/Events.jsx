@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Link } from "react-router-dom";
-import { Plus, PartyPopper, Search } from "lucide-react";
+import { Plus, PartyPopper, Search, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import StatusBadge from "../components/StatusBadge";
@@ -14,6 +14,7 @@ const ALL_STATUSES = ["Planning", "Confirmed", "In Execution", "Completed", "Los
 
 export default function Events() {
   const [events, setEvents] = useState([]);
+  const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -21,8 +22,12 @@ export default function Events() {
   const [editingEvent, setEditingEvent] = useState(null);
 
   const loadEvents = async () => {
-    const data = await base44.entities.Event.list("-created_date", 100);
+    const [data, userData] = await Promise.all([
+      base44.entities.Event.list("-created_date", 100),
+      base44.entities.User.list().catch(() => []),
+    ]);
     setEvents(data);
+    setUsers(userData);
     setLoading(false);
   };
 
@@ -45,13 +50,7 @@ export default function Events() {
     loadEvents();
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-      </div>
-    );
-  }
+  if (loading) return <div className="flex items-center justify-center h-64"><div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" /></div>;
 
   return (
     <div className="space-y-6">
@@ -65,23 +64,15 @@ export default function Events() {
         </Button>
       </div>
 
-      {/* Chip Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input placeholder="Search events..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => setStatusFilter("all")}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${statusFilter === "all" ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:bg-secondary"}`}
-          >All</button>
+          <button onClick={() => setStatusFilter("all")} className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${statusFilter === "all" ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:bg-secondary"}`}>All</button>
           {ALL_STATUSES.map(s => (
-            <button
-              key={s}
-              onClick={() => setStatusFilter(s)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${statusFilter === s ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:bg-secondary"}`}
-            >{s}</button>
+            <button key={s} onClick={() => setStatusFilter(s)} className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${statusFilter === s ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:bg-secondary"}`}>{s}</button>
           ))}
         </div>
       </div>
@@ -91,16 +82,23 @@ export default function Events() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map(event => (
-            <Link key={event.id} to={`/events/${event.id}`} className="rounded-xl bg-card border border-border p-5 hover:shadow-lg transition-all hover:border-primary/30">
+            <div key={event.id} className="rounded-xl bg-card border border-border p-5 hover:shadow-lg transition-all hover:border-primary/30">
               <div className="flex items-start justify-between mb-3">
                 <div>
-                  <h3 className="font-semibold">{event.event_name}</h3>
+                  <Link to={`/events/${event.id}`} className="font-semibold hover:text-primary">{event.event_name}</Link>
                   <p className="text-xs text-muted-foreground mt-0.5">{event.client_name}</p>
                 </div>
                 <StatusBadge status={event.event_status} />
               </div>
               <div className="space-y-1 text-xs text-muted-foreground">
-                {event.venue && <p>📍 {event.venue}{event.event_location ? `, ${event.event_location}` : ""}</p>}
+                {event.venue && (
+                  <p className="flex items-center gap-1">
+                    📍 {event.venue}
+                    <a href={`https://maps.google.com/?q=${encodeURIComponent(event.venue + " " + (event.event_location || ""))}`} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} className="text-primary hover:underline ml-1">
+                      <ExternalLink className="h-3 w-3 inline" />
+                    </a>
+                  </p>
+                )}
                 <p>📅 {format(new Date(event.start_date), "MMM d")}{event.end_date ? ` – ${format(new Date(event.end_date), "MMM d, yyyy")}` : ""}</p>
                 {event.guest_count && <p>👥 {event.guest_count} guests</p>}
               </div>
@@ -111,12 +109,12 @@ export default function Events() {
                 </div>
                 <StatusBadge status={event.payment_status || "Deposit Pending"} />
               </div>
-            </Link>
+            </div>
           ))}
         </div>
       )}
 
-      <EventFormDialog open={showForm} onOpenChange={setShowForm} event={editingEvent} onSave={handleSave} />
+      <EventFormDialog open={showForm} onOpenChange={setShowForm} event={editingEvent} onSave={handleSave} users={users} />
     </div>
   );
 }

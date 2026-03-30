@@ -68,7 +68,6 @@
       "enum": [
         "Fresh",
         "Converted to Opportunity",
-        "Won",
         "Lost"
       ],
       "default": "Fresh"
@@ -85,6 +84,11 @@
       "type": "string",
       "format": "date-time",
       "title": "Next Follow-up"
+    },
+    "last_activity_date": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Activity Date"
     }
   },
   "required": [

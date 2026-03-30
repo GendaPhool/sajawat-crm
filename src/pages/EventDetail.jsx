@@ -13,16 +13,22 @@ import EventFiles from "../components/events/EventFiles";
 import EventExpenses from "../components/events/EventExpenses";
 import EventFinanceSummary from "../components/events/EventFinanceSummary";
 import EventFormDialog from "../components/events/EventFormDialog";
+import ClientPayment from "../components/events/ClientPayment";
 import { format } from "date-fns";
 
 export default function EventDetail() {
   const { id } = useParams();
   const [event, setEvent] = useState(null);
+  const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showEdit, setShowEdit] = useState(false);
 
   const loadEvent = async () => {
-    const events = await base44.entities.Event.filter({ id });
+    const [events, userData] = await Promise.all([
+      base44.entities.Event.filter({ id }),
+      base44.entities.User.list().catch(() => []),
+    ]);
+    setUsers(userData);
     if (events.length > 0) setEvent(events[0]);
     setLoading(false);
   };
@@ -34,6 +40,8 @@ export default function EventDetail() {
     setShowEdit(false);
     loadEvent();
   };
+
+  const handleEventUpdate = () => loadEvent();
 
   if (loading) {
     return (
@@ -106,21 +114,23 @@ export default function EventDetail() {
 
       {/* Tabs */}
       <Tabs defaultValue="functions" className="space-y-4">
-        <TabsList className="bg-secondary/50">
+        <TabsList className="bg-secondary/50 flex-wrap">
           <TabsTrigger value="functions">Functions</TabsTrigger>
           <TabsTrigger value="checklist">Checklist</TabsTrigger>
           <TabsTrigger value="expenses">Expenses</TabsTrigger>
+          <TabsTrigger value="payments">Payments</TabsTrigger>
           <TabsTrigger value="calls">Call Logs</TabsTrigger>
           <TabsTrigger value="files">Files</TabsTrigger>
         </TabsList>
         <TabsContent value="functions"><EventFunctions eventId={id} /></TabsContent>
         <TabsContent value="checklist"><EventChecklist eventId={id} /></TabsContent>
         <TabsContent value="expenses"><EventExpenses eventId={id} /></TabsContent>
+        <TabsContent value="payments"><ClientPayment event={event} onEventUpdate={handleEventUpdate} /></TabsContent>
         <TabsContent value="calls"><EventCallLogs eventId={id} /></TabsContent>
         <TabsContent value="files"><EventFiles eventId={id} /></TabsContent>
       </Tabs>
 
-      <EventFormDialog open={showEdit} onOpenChange={setShowEdit} event={event} onSave={handleSave} />
+      <EventFormDialog open={showEdit} onOpenChange={setShowEdit} event={event} onSave={handleSave} users={users} />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import StatusBadge from "../components/StatusBadge";
@@ -6,6 +7,7 @@ import CurrencyDisplay from "../components/CurrencyDisplay";
 import ProfitDashboard from "../components/finance/ProfitDashboard";
 
 export default function Finance() {
+  const navigate = useNavigate();
   const [events, setEvents] = useState([]);
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -30,6 +32,8 @@ export default function Finance() {
     if (!eventExpenses[ex.event_id]) eventExpenses[ex.event_id] = [];
     eventExpenses[ex.event_id].push(ex);
   });
+
+  const rowClass = "border-b last:border-0 hover:bg-secondary/20 cursor-pointer transition-colors";
 
   return (
     <div className="space-y-6">
@@ -63,8 +67,8 @@ export default function Finance() {
                 </thead>
                 <tbody>
                   {events.filter(e => e.payment_status !== "Fully Paid").map(e => (
-                    <tr key={e.id} className="border-b last:border-0 hover:bg-secondary/20">
-                      <td className="py-3 px-4 font-medium">{e.event_name}</td>
+                    <tr key={e.id} className={rowClass} onClick={() => navigate(`/events/${e.id}`)}>
+                      <td className="py-3 px-4 font-medium text-primary">{e.event_name}</td>
                       <td className="py-3 px-4 hidden md:table-cell text-muted-foreground">{e.client_name}</td>
                       <td className="py-3 px-4 text-right"><CurrencyDisplay amount={e.total_event_value} /></td>
                       <td className="py-3 px-4 text-right text-green-600"><CurrencyDisplay amount={e.amount_received} /></td>
@@ -98,8 +102,8 @@ export default function Finance() {
                     const entered = (eventExpenses[e.id] || []).reduce((s, ex) => s + (ex.amount || 0), 0);
                     const remaining = (e.estimated_cost || 0) - entered;
                     return (
-                      <tr key={e.id} className="border-b last:border-0 hover:bg-secondary/20">
-                        <td className="py-3 px-4 font-medium">{e.event_name}</td>
+                      <tr key={e.id} className={rowClass} onClick={() => navigate(`/events/${e.id}`)}>
+                        <td className="py-3 px-4 font-medium text-primary">{e.event_name}</td>
                         <td className="py-3 px-4 hidden md:table-cell text-muted-foreground">{e.event_manager || "-"}</td>
                         <td className="py-3 px-4 text-right"><CurrencyDisplay amount={e.estimated_cost} /></td>
                         <td className="py-3 px-4 text-right"><CurrencyDisplay amount={entered} /></td>
@@ -134,8 +138,8 @@ export default function Finance() {
                     const totalExp = evExpenses.reduce((s, ex) => s + (ex.amount || 0), 0);
                     const pendingVendor = evExpenses.filter(ex => ex.payment_status !== "Paid").reduce((s, ex) => s + (ex.amount || 0), 0);
                     return (
-                      <tr key={e.id} className="border-b last:border-0 hover:bg-secondary/20">
-                        <td className="py-3 px-4 font-medium">{e.event_name}</td>
+                      <tr key={e.id} className={rowClass} onClick={() => navigate(`/events/${e.id}`)}>
+                        <td className="py-3 px-4 font-medium text-primary">{e.event_name}</td>
                         <td className="py-3 px-4 hidden md:table-cell text-muted-foreground">{e.client_name}</td>
                         <td className="py-3 px-4 text-right text-green-600"><CurrencyDisplay amount={e.amount_received} /></td>
                         <td className="py-3 px-4 text-right"><CurrencyDisplay amount={totalExp} /></td>

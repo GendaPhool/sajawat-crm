@@ -3,29 +3,36 @@ import { base44 } from "@/api/base44Client";
 import { Plus, CalendarDays, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import StatusBadge from "../components/StatusBadge";
 import EmptyState from "../components/EmptyState";
 import MeetingFormDialog from "../components/meetings/MeetingFormDialog";
 import { format } from "date-fns";
 
 const GROUPS = ["Upcoming", "Follow-ups", "Completed"];
+const OUTCOMES = ["Scheduled", "Completed - Positive", "Completed - Needs Follow-up", "Completed - Not Interested", "Cancelled", "No Show"];
 
 export default function Meetings() {
   const [meetings, setMeetings] = useState([]);
   const [leads, setLeads] = useState([]);
+  const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingMeeting, setEditingMeeting] = useState(null);
   const [search, setSearch] = useState("");
   const [groupFilter, setGroupFilter] = useState("Upcoming");
+  const [ownerFilter, setOwnerFilter] = useState("all");
+  const [outcomeFilter, setOutcomeFilter] = useState("all");
 
   const loadMeetings = async () => {
-    const [data, leadData] = await Promise.all([
+    const [data, leadData, userData] = await Promise.all([
       base44.entities.Meeting.list("-meeting_date", 200),
       base44.entities.Lead.list("-created_date", 200),
+      base44.entities.User.list().catch(() => []),
     ]);
     setMeetings(data);
     setLeads(leadData);
+    setUsers(userData);
     setLoading(false);
   };
 
@@ -47,18 +54,14 @@ export default function Meetings() {
     loadMeetings();
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-      </div>
-    );
-  }
+  if (loading) return <div className="flex items-center justify-center h-64"><div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" /></div>;
 
   const now = new Date();
   const filtered = meetings.filter(m => {
-    const matchSearch = !search || m.lead_name?.toLowerCase().includes(search.toLowerCase()) || m.meeting_type?.toLowerCase().includes(search.toLowerCase());
-    return matchSearch;
+    const matchSearch = !search || m.lead_name?.toLowerCase().includes(search.toLowerCase());
+    const matchOwner = ownerFilter === "all" || m.meeting_owner === ownerFilter;
+    const matchOutcome = outcomeFilter === "all" || m.meeting_outcome === outcomeFilter;
+    return matchSearch && matchOwner && matchOutcome;
   });
 
   const grouped = {
@@ -81,22 +84,34 @@ export default function Meetings() {
         </Button>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
+      <div className="flex flex-col gap-3">
+        <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input placeholder="Search meetings..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
         </div>
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex flex-wrap gap-2">
           {GROUPS.map(g => (
-            <button
-              key={g}
-              onClick={() => setGroupFilter(g)}
-              className={`px-4 py-1.5 rounded-full text-xs font-medium border transition-all ${groupFilter === g ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:bg-secondary"}`}
-            >
-              {g} {grouped[g].length > 0 && <span className="ml-1 font-bold">({grouped[g].length})</span>}
+            <button key={g} onClick={() => setGroupFilter(g)}
+              className={`px-4 py-1.5 rounded-full text-xs font-medium border transition-all ${groupFilter === g ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:bg-secondary"}`}>
+              {g} {grouped[g]?.length > 0 && <span className="ml-1 font-bold">({grouped[g].length})</span>}
             </button>
           ))}
+          <div className="flex gap-2 ml-auto flex-wrap">
+            <Select value={ownerFilter} onValueChange={setOwnerFilter}>
+              <SelectTrigger className="h-8 text-xs w-auto min-w-[140px]"><SelectValue placeholder="Owner" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Owners</SelectItem>
+                {users.map(u => <SelectItem key={u.id} value={u.full_name}>{u.full_name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Select value={outcomeFilter} onValueChange={setOutcomeFilter}>
+              <SelectTrigger className="h-8 text-xs w-auto min-w-[160px]"><SelectValue placeholder="Outcome" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Outcomes</SelectItem>
+                {OUTCOMES.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
       </div>
 
@@ -112,6 +127,7 @@ export default function Meetings() {
                 <div>
                   <p className="font-semibold">{m.lead_name}</p>
                   <p className="text-xs text-muted-foreground mt-0.5">{m.meeting_type}{m.location ? ` · ${m.location}` : ""}</p>
+                  {m.meeting_owner && <p className="text-xs text-muted-foreground">👤 {m.meeting_owner}</p>}
                 </div>
                 <StatusBadge status={m.meeting_outcome || "Scheduled"} />
               </div>
@@ -129,13 +145,7 @@ export default function Meetings() {
         </div>
       )}
 
-      <MeetingFormDialog
-        open={showForm}
-        onOpenChange={setShowForm}
-        meeting={editingMeeting}
-        onSave={handleSave}
-        leads={leads.filter(l => l.lead_status !== "Lost")}
-      />
+      <MeetingFormDialog open={showForm} onOpenChange={setShowForm} meeting={editingMeeting} onSave={handleSave} leads={leads.filter(l => l.lead_status !== "Lost")} users={users} />
     </div>
   );
 }

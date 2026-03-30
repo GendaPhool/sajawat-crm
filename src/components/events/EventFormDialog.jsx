@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { ExternalLink } from "lucide-react";
 
 const defaultEvent = {
   event_name: "", client_name: "", client_phone: "", client_email: "",
@@ -13,10 +14,9 @@ const defaultEvent = {
   total_event_value: "", estimated_cost: "", sales_owner: "", notes: "",
   payment_due_date: "", loss_reason: ""
 };
-
 const EVENT_STATUSES = ["Planning", "Confirmed", "In Execution", "Completed", "Lost"];
 
-export default function EventFormDialog({ open, onOpenChange, event, onSave }) {
+export default function EventFormDialog({ open, onOpenChange, event, onSave, users = [] }) {
   const [form, setForm] = useState(defaultEvent);
   const [saving, setSaving] = useState(false);
 
@@ -39,6 +39,8 @@ export default function EventFormDialog({ open, onOpenChange, event, onSave }) {
     });
     setSaving(false);
   };
+
+  const mapsUrl = form.venue ? `https://maps.google.com/?q=${encodeURIComponent(form.venue + " " + form.event_location)}` : null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -65,12 +67,19 @@ export default function EventFormDialog({ open, onOpenChange, event, onSave }) {
               <Input value={form.client_email} onChange={e => setForm(f => ({ ...f, client_email: e.target.value }))} />
             </div>
             <div>
-              <Label>Location / City</Label>
+              <Label>City / Location</Label>
               <Input value={form.event_location} onChange={e => setForm(f => ({ ...f, event_location: e.target.value }))} />
             </div>
             <div>
               <Label>Venue</Label>
-              <Input value={form.venue} onChange={e => setForm(f => ({ ...f, venue: e.target.value }))} />
+              <div className="relative">
+                <Input value={form.venue} onChange={e => setForm(f => ({ ...f, venue: e.target.value }))} placeholder="Venue name..." />
+                {mapsUrl && (
+                  <a href={mapsUrl} target="_blank" rel="noreferrer" className="absolute right-2 top-1/2 -translate-y-1/2 text-primary hover:text-primary/70">
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                )}
+              </div>
             </div>
             <div>
               <Label>Start Date *</Label>
@@ -113,11 +122,29 @@ export default function EventFormDialog({ open, onOpenChange, event, onSave }) {
             </div>
             <div>
               <Label>Event Manager</Label>
-              <Input value={form.event_manager} onChange={e => setForm(f => ({ ...f, event_manager: e.target.value }))} />
+              {users.length > 0 ? (
+                <Select value={form.event_manager} onValueChange={v => setForm(f => ({ ...f, event_manager: v }))}>
+                  <SelectTrigger><SelectValue placeholder="Assign manager" /></SelectTrigger>
+                  <SelectContent>
+                    {users.map(u => <SelectItem key={u.id} value={u.full_name}>{u.full_name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <Input value={form.event_manager} onChange={e => setForm(f => ({ ...f, event_manager: e.target.value }))} />
+              )}
             </div>
             <div>
               <Label>Sales Owner</Label>
-              <Input value={form.sales_owner} onChange={e => setForm(f => ({ ...f, sales_owner: e.target.value }))} />
+              {users.length > 0 ? (
+                <Select value={form.sales_owner} onValueChange={v => setForm(f => ({ ...f, sales_owner: v }))}>
+                  <SelectTrigger><SelectValue placeholder="Assign sales owner" /></SelectTrigger>
+                  <SelectContent>
+                    {users.map(u => <SelectItem key={u.id} value={u.full_name}>{u.full_name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <Input value={form.sales_owner} onChange={e => setForm(f => ({ ...f, sales_owner: e.target.value }))} />
+              )}
             </div>
             <div className="col-span-2">
               <Label>Notes</Label>

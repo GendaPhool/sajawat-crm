@@ -1,19 +1,20 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { X, Phone, Mail, MessageSquare, Calendar, ArrowRight, Star, Clock } from "lucide-react";
+import { X, Phone, Mail, MessageSquare, Calendar, ArrowRight, Clock, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import StatusBadge from "../StatusBadge";
 import { format } from "date-fns";
 
-export default function LeadDetailPanel({ lead, open, onClose, onRefresh, onScheduleMeeting, onConvert }) {
+export default function LeadDetailPanel({ lead, open, onClose, onRefresh, onScheduleMeeting, onConvert, onMarkLost, users = [] }) {
   const [meetings, setMeetings] = useState([]);
   const [callLogs, setCallLogs] = useState([]);
   const [showCallLog, setShowCallLog] = useState(false);
-  const [callForm, setCallForm] = useState({ person_contacted: "", call_notes: "", follow_up_required: false, next_call_date: "" });
+  const [callForm, setCallForm] = useState({ person_contacted: "", call_date: "", call_notes: "", follow_up_required: false, next_call_date: "" });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -35,21 +36,29 @@ export default function LeadDetailPanel({ lead, open, onClose, onRefresh, onSche
   const handleLogCall = async (e) => {
     e.preventDefault();
     setSaving(true);
+    const callDate = callForm.call_date ? new Date(callForm.call_date).toISOString() : new Date().toISOString();
     await base44.entities.CallLog.create({
       ...callForm,
       lead_id: lead.id,
-      call_date: new Date().toISOString(),
+      call_date: callDate,
       person_contacted: callForm.person_contacted || lead.client_name,
     });
-    setCallForm({ person_contacted: "", call_notes: "", follow_up_required: false, next_call_date: "" });
+    await base44.entities.Lead.update(lead.id, { last_activity_date: new Date().toISOString() });
+    setCallForm({ person_contacted: "", call_date: "", call_notes: "", follow_up_required: false, next_call_date: "" });
     setShowCallLog(false);
     setSaving(false);
-    const logs = await base44.entities.CallLog.filter({ lead_id: lead.id });
+    const [logs, meets] = await Promise.all([
+      base44.entities.CallLog.filter({ lead_id: lead.id }),
+      base44.entities.Meeting.filter({ lead_id: lead.id }),
+    ]);
     setCallLogs(logs);
+    setMeetings(meets);
     onRefresh?.();
   };
 
   if (!lead) return null;
+
+  const contactOptions = [lead.client_name, ...(users.map(u => u.full_name))].filter(Boolean);
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -75,7 +84,7 @@ export default function LeadDetailPanel({ lead, open, onClose, onRefresh, onSche
 
         {/* Quick Actions */}
         <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
-          {lead.lead_status !== "Won" && lead.lead_status !== "Lost" && (
+          {lead.lead_status !== "Lost" && (
             <Button size="sm" className="gap-1.5 bg-green-600 hover:bg-green-700 text-white" onClick={() => onConvert(lead)}>
               <ArrowRight className="h-3.5 w-3.5" /> Convert to Event
             </Button>
@@ -83,21 +92,17 @@ export default function LeadDetailPanel({ lead, open, onClose, onRefresh, onSche
           <Button size="sm" variant="outline" className="gap-1.5" onClick={() => onScheduleMeeting(lead)}>
             <Calendar className="h-3.5 w-3.5" /> Schedule Meeting
           </Button>
-          <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setShowCallLog(true)}>
-            <Phone className="h-3.5 w-3.5" /> Log Call
+          <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setShowCallLog(!showCallLog)}>
+            <FileText className="h-3.5 w-3.5" /> Log Call
           </Button>
           {lead.phone && (
             <a href={`tel:${lead.phone}`}>
-              <Button size="sm" variant="outline" className="gap-1.5">
-                <Phone className="h-3.5 w-3.5" /> Call
-              </Button>
+              <Button size="sm" variant="outline" className="gap-1.5"><Phone className="h-3.5 w-3.5" /> Call</Button>
             </a>
           )}
           {lead.email && (
             <a href={`mailto:${lead.email}`}>
-              <Button size="sm" variant="outline" className="gap-1.5">
-                <Mail className="h-3.5 w-3.5" /> Email
-              </Button>
+              <Button size="sm" variant="outline" className="gap-1.5"><Mail className="h-3.5 w-3.5" /> Email</Button>
             </a>
           )}
           {lead.phone && (
@@ -106,6 +111,11 @@ export default function LeadDetailPanel({ lead, open, onClose, onRefresh, onSche
                 <MessageSquare className="h-3.5 w-3.5" /> WhatsApp
               </Button>
             </a>
+          )}
+          {lead.lead_status !== "Lost" && onMarkLost && (
+            <Button size="sm" variant="ghost" className="gap-1.5 text-red-500" onClick={() => onMarkLost(lead)}>
+              Mark Lost
+            </Button>
           )}
         </div>
 
@@ -117,45 +127,26 @@ export default function LeadDetailPanel({ lead, open, onClose, onRefresh, onSche
           </div>
         )}
 
-        {/* Timeline */}
-        <div className="border-t border-border pt-4">
-          <h3 className="text-sm font-semibold mb-3">Activity Timeline ({timeline.length})</h3>
-          {timeline.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-6">No activity yet. Schedule a meeting or log a call.</p>
-          ) : (
-            <div className="space-y-3">
-              {timeline.map((item, i) => (
-                <div key={i} className="flex gap-3">
-                  <div className={`mt-0.5 h-7 w-7 rounded-full flex items-center justify-center shrink-0 ${item._type === "meeting" ? "bg-primary/10" : "bg-amber-100"}`}>
-                    {item._type === "meeting" ? <Calendar className="h-3.5 w-3.5 text-primary" /> : <Phone className="h-3.5 w-3.5 text-amber-600" />}
-                  </div>
-                  <div className="flex-1 rounded-lg bg-secondary/30 p-3 text-sm">
-                    <div className="flex items-center justify-between">
-                      <p className="font-medium">{item._type === "meeting" ? `${item.meeting_type} Meeting` : `Call with ${item.person_contacted}`}</p>
-                      <p className="text-xs text-muted-foreground">{format(item._date, "MMM d, h:mm a")}</p>
-                    </div>
-                    {item._type === "meeting" && item.meeting_outcome && (
-                      <StatusBadge status={item.meeting_outcome} className="mt-1" />
-                    )}
-                    {item._type === "meeting" && item.meeting_notes && <p className="text-xs text-muted-foreground mt-1">{item.meeting_notes}</p>}
-                    {item._type === "call" && item.call_notes && <p className="text-xs text-muted-foreground mt-1">{item.call_notes}</p>}
-                    {item._type === "call" && item.follow_up_required && (
-                      <p className="text-xs text-amber-600 mt-1 flex items-center gap-1"><Clock className="h-3 w-3" /> Follow-up required {item.next_call_date ? `by ${item.next_call_date}` : ""}</p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Log Call Form */}
+        {/* Inline Log Call Form */}
         {showCallLog && (
-          <form onSubmit={handleLogCall} className="border-t border-border pt-4 space-y-3">
-            <h3 className="text-sm font-semibold">Log a Call</h3>
-            <div>
-              <Label>Person Contacted</Label>
-              <Input value={callForm.person_contacted} onChange={e => setCallForm(f => ({ ...f, person_contacted: e.target.value }))} placeholder={lead.client_name} />
+          <form onSubmit={handleLogCall} className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-3">
+            <h3 className="text-sm font-semibold flex items-center gap-2"><FileText className="h-4 w-4" /> Log a Call</h3>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Person Contacted</Label>
+                <select
+                  value={callForm.person_contacted}
+                  onChange={e => setCallForm(f => ({ ...f, person_contacted: e.target.value }))}
+                  className="w-full border border-input rounded-md px-3 py-2 text-sm bg-background"
+                >
+                  <option value="">Select person...</option>
+                  {contactOptions.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </div>
+              <div>
+                <Label>Call Date & Time</Label>
+                <Input type="datetime-local" value={callForm.call_date} onChange={e => setCallForm(f => ({ ...f, call_date: e.target.value }))} />
+              </div>
             </div>
             <div>
               <Label>Call Notes</Label>
@@ -174,6 +165,36 @@ export default function LeadDetailPanel({ lead, open, onClose, onRefresh, onSche
             </div>
           </form>
         )}
+
+        {/* Timeline */}
+        <div className="border-t border-border pt-4">
+          <h3 className="text-sm font-semibold mb-3">Activity Timeline ({timeline.length})</h3>
+          {timeline.length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-6">No activity yet. Schedule a meeting or log a call.</p>
+          ) : (
+            <div className="space-y-3">
+              {timeline.map((item, i) => (
+                <div key={i} className="flex gap-3">
+                  <div className={`mt-0.5 h-7 w-7 rounded-full flex items-center justify-center shrink-0 ${item._type === "meeting" ? "bg-primary/10" : "bg-amber-100"}`}>
+                    {item._type === "meeting" ? <Calendar className="h-3.5 w-3.5 text-primary" /> : <FileText className="h-3.5 w-3.5 text-amber-600" />}
+                  </div>
+                  <div className="flex-1 rounded-lg bg-secondary/30 p-3 text-sm">
+                    <div className="flex items-center justify-between">
+                      <p className="font-medium">{item._type === "meeting" ? `${item.meeting_type} Meeting` : `Call with ${item.person_contacted}`}</p>
+                      <p className="text-xs text-muted-foreground">{format(item._date, "MMM d, h:mm a")}</p>
+                    </div>
+                    {item._type === "meeting" && item.meeting_outcome && <StatusBadge status={item.meeting_outcome} className="mt-1" />}
+                    {item._type === "meeting" && item.meeting_notes && <p className="text-xs text-muted-foreground mt-1">{item.meeting_notes}</p>}
+                    {item._type === "call" && item.call_notes && <p className="text-xs text-muted-foreground mt-1">{item.call_notes}</p>}
+                    {item._type === "call" && item.follow_up_required && (
+                      <p className="text-xs text-amber-600 mt-1 flex items-center gap-1"><Clock className="h-3 w-3" /> Follow-up required {item.next_call_date ? `by ${item.next_call_date.slice(0, 10)}` : ""}</p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -29,6 +29,14 @@
       "type": "string",
       "title": "City"
     },
+    "state": {
+      "type": "string",
+      "title": "State"
+    },
+    "pin_code": {
+      "type": "string",
+      "title": "PIN Code"
+    },
     "contact_person": {
       "type": "string",
       "title": "Contact Person"
@@ -89,6 +97,10 @@
     "ifsc_code": {
       "type": "string",
       "title": "IFSC Code"
+    },
+    "upi_id": {
+      "type": "string",
+      "title": "UPI ID"
     },
     "office_address": {
       "type": "string",

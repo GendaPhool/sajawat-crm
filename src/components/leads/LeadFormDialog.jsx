@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
-const STATUSES = ["Fresh", "Converted to Opportunity", "Won", "Lost"];
+const STATUSES = ["Fresh", "Converted to Opportunity", "Lost"];
 
 const defaultLead = {
   client_name: "", phone: "", email: "", city: "", event_date: "",
@@ -14,7 +14,7 @@ const defaultLead = {
   lead_owner: "", lead_status: "Fresh", notes: "", loss_reason: ""
 };
 
-export default function LeadFormDialog({ open, onOpenChange, lead, onSave }) {
+export default function LeadFormDialog({ open, onOpenChange, lead, onSave, users = [] }) {
   const [form, setForm] = useState(defaultLead);
   const [saving, setSaving] = useState(false);
 
@@ -96,6 +96,19 @@ export default function LeadFormDialog({ open, onOpenChange, lead, onSave }) {
               </Select>
             </div>
             <div>
+              <Label>Lead Owner</Label>
+              {users.length > 0 ? (
+                <Select value={form.lead_owner} onValueChange={v => setForm(f => ({ ...f, lead_owner: v }))}>
+                  <SelectTrigger><SelectValue placeholder="Assign owner" /></SelectTrigger>
+                  <SelectContent>
+                    {users.map(u => <SelectItem key={u.id} value={u.full_name}>{u.full_name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <Input value={form.lead_owner} onChange={e => setForm(f => ({ ...f, lead_owner: e.target.value }))} />
+              )}
+            </div>
+            <div>
               <Label>Lead Status</Label>
               <Select value={form.lead_status} onValueChange={v => setForm(f => ({ ...f, lead_status: v }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
@@ -103,10 +116,6 @@ export default function LeadFormDialog({ open, onOpenChange, lead, onSave }) {
                   {STATUSES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                 </SelectContent>
               </Select>
-            </div>
-            <div className="col-span-2">
-              <Label>Lead Owner</Label>
-              <Input value={form.lead_owner} onChange={e => setForm(f => ({ ...f, lead_owner: e.target.value }))} />
             </div>
             {form.lead_status === "Lost" && (
               <div className="col-span-2">
