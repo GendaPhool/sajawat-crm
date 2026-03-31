@@ -12,6 +12,7 @@ import EventCallLogs from "../components/events/EventCallLogs";
 import EventFiles from "../components/events/EventFiles";
 import EventExpenses from "../components/events/EventExpenses";
 import EventFinanceSummary from "../components/events/EventFinanceSummary";
+import EventTodoTimeline from "../components/events/EventTodoTimeline";
 import EventFormDialog from "../components/events/EventFormDialog";
 import ClientPayment from "../components/events/ClientPayment";
 import { format } from "date-fns";
@@ -113,8 +114,9 @@ export default function EventDetail() {
       <EventFinanceSummary event={event} eventId={id} />
 
       {/* Tabs */}
-      <Tabs defaultValue="functions" className="space-y-4">
+      <Tabs defaultValue="todo" className="space-y-4">
         <TabsList className="bg-secondary/50 flex-wrap">
+          <TabsTrigger value="todo">To-Do & Timeline</TabsTrigger>
           <TabsTrigger value="functions">Functions</TabsTrigger>
           <TabsTrigger value="checklist">Checklist</TabsTrigger>
           <TabsTrigger value="expenses">Expenses</TabsTrigger>
@@ -122,6 +124,7 @@ export default function EventDetail() {
           <TabsTrigger value="calls">Call Logs</TabsTrigger>
           <TabsTrigger value="files">Files</TabsTrigger>
         </TabsList>
+        <TabsContent value="todo"><EventTodoTimeline eventId={id} event={event} /></TabsContent>
         <TabsContent value="functions"><EventFunctions eventId={id} /></TabsContent>
         <TabsContent value="checklist"><EventChecklist eventId={id} /></TabsContent>
         <TabsContent value="expenses"><EventExpenses eventId={id} /></TabsContent>

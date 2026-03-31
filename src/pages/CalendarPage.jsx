@@ -14,6 +14,7 @@ const VIEWS = ["Month", "Week", "Day"];
 export default function CalendarPage() {
   const navigate = useNavigate();
   const [events, setEvents] = useState([]);
+  const [selectedMeeting, setSelectedMeeting] = useState(null);
   const [meetings, setMeetings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -70,6 +71,31 @@ export default function CalendarPage() {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold tracking-tight font-display">Calendar</h1>
 
+      {/* Meeting detail modal */}
+      {selectedMeeting && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setSelectedMeeting(null)}>
+          <div className="bg-card border border-border rounded-xl p-5 max-w-sm w-full mx-4 shadow-xl" onClick={e => e.stopPropagation()}>
+            <div className="flex items-start justify-between mb-3">
+              <div>
+                <p className="font-semibold">{selectedMeeting.lead_name}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{selectedMeeting.meeting_type}{selectedMeeting.location ? ` · ${selectedMeeting.location}` : ""}</p>
+              </div>
+              <button onClick={() => setSelectedMeeting(null)} className="text-muted-foreground hover:text-foreground text-lg leading-none">×</button>
+            </div>
+            <p className="text-sm text-muted-foreground">{format(new Date(selectedMeeting.meeting_date), "EEEE, MMM d 'at' h:mm a")}</p>
+            {selectedMeeting.meeting_outcome && <div className="mt-2"><StatusBadge status={selectedMeeting.meeting_outcome} /></div>}
+            {selectedMeeting.meeting_notes && <p className="text-sm text-muted-foreground mt-2">{selectedMeeting.meeting_notes}</p>}
+            {selectedMeeting.meeting_owner && <p className="text-xs text-muted-foreground mt-2">👤 {selectedMeeting.meeting_owner}</p>}
+            {selectedMeeting.lead_id && (
+              <button onClick={() => { navigate("/leads"); setSelectedMeeting(null); }} className="mt-3 w-full text-sm text-primary hover:underline text-left">View Lead →</button>
+            )}
+            {selectedMeeting.event_id && (
+              <button onClick={() => { navigate(`/events/${selectedMeeting.event_id}`); setSelectedMeeting(null); }} className="mt-1 w-full text-sm text-primary hover:underline text-left">View Event →</button>
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex gap-1">
           {VIEWS.map(v => (
@@ -88,14 +114,14 @@ export default function CalendarPage() {
         </div>
       </div>
 
-      {view === "Month" && <MonthView currentDate={currentDate} getItemsForDay={getItemsForDay} navigate={navigate} />}
-      {view === "Week" && <WeekView currentDate={currentDate} getItemsForDay={getItemsForDay} navigate={navigate} />}
-      {view === "Day" && <DayView currentDate={currentDate} getItemsForDay={getItemsForDay} navigate={navigate} />}
+      {view === "Month" && <MonthView currentDate={currentDate} getItemsForDay={getItemsForDay} navigate={navigate} onMeetingClick={setSelectedMeeting} />}
+      {view === "Week" && <WeekView currentDate={currentDate} getItemsForDay={getItemsForDay} navigate={navigate} onMeetingClick={setSelectedMeeting} />}
+      {view === "Day" && <DayView currentDate={currentDate} getItemsForDay={getItemsForDay} navigate={navigate} onMeetingClick={setSelectedMeeting} />}
     </div>
   );
 }
 
-function MonthView({ currentDate, getItemsForDay, navigate }) {
+function MonthView({ currentDate, getItemsForDay, navigate, onMeetingClick }) {
   const monthStart = startOfMonth(currentDate);
   const monthEnd = endOfMonth(currentDate);
   const days = eachDayOfInterval({ start: monthStart, end: monthEnd });
@@ -116,7 +142,7 @@ function MonthView({ currentDate, getItemsForDay, navigate }) {
               <p className={`text-xs font-medium mb-1 w-6 h-6 flex items-center justify-center rounded-full ${isToday ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{format(day, "d")}</p>
               <div className="space-y-0.5">
                 {items.slice(0, 3).map((item, i) => (
-                  <div key={i} onClick={() => item.href && navigate(item.href)}
+                <div key={i} onClick={() => item._type === "meeting" ? onMeetingClick(item) : item.href && navigate(item.href)}
                     className={`text-[10px] px-1.5 py-0.5 rounded truncate cursor-pointer hover:opacity-80 ${item._type === "event" ? "bg-primary/15 text-primary font-medium" : "bg-amber-100 text-amber-700"}`}>
                     {item.label}
                   </div>
@@ -131,7 +157,7 @@ function MonthView({ currentDate, getItemsForDay, navigate }) {
   );
 }
 
-function WeekView({ currentDate, getItemsForDay, navigate }) {
+function WeekView({ currentDate, getItemsForDay, navigate, onMeetingClick }) {
   const weekStart = startOfWeek(currentDate);
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const today = new Date();
@@ -189,7 +215,7 @@ function WeekView({ currentDate, getItemsForDay, navigate }) {
               return (
                 <div key={day.toISOString()} className="border-l border-border/50 p-0.5 space-y-0.5">
                   {items.map((item, i) => (
-                    <div key={i} className="text-[10px] px-1 py-0.5 rounded bg-amber-100 text-amber-700 truncate">
+                    <div key={i} onClick={() => onMeetingClick(item)} className="text-[10px] px-1 py-0.5 rounded bg-amber-100 text-amber-700 truncate cursor-pointer hover:opacity-80">
                       {format(item._date, "HH:mm")} {item.label}
                     </div>
                   ))}
@@ -203,7 +229,7 @@ function WeekView({ currentDate, getItemsForDay, navigate }) {
   );
 }
 
-function DayView({ currentDate, getItemsForDay, navigate }) {
+function DayView({ currentDate, getItemsForDay, navigate, onMeetingClick }) {
   const items = getItemsForDay(currentDate);
   const hours = Array.from({ length: 17 }, (_, i) => i + 7);
 
@@ -237,7 +263,7 @@ function DayView({ currentDate, getItemsForDay, navigate }) {
               <div className="w-16 shrink-0 px-3 py-2 text-xs text-muted-foreground text-right">{String(hour).padStart(2, "0")}:00</div>
               <div className="flex-1 border-l border-border/50 p-1 space-y-1">
                 {hItems.map((item, i) => (
-                  <div key={i} className="rounded-lg bg-amber-100 border border-amber-200 p-2">
+                  <div key={i} onClick={() => onMeetingClick(item)} className="rounded-lg bg-amber-100 border border-amber-200 p-2 cursor-pointer hover:bg-amber-200 transition-colors">
                     <p className="text-xs font-semibold text-amber-800">{format(item._date, "HH:mm")} – {item.label}</p>
                     {item.meeting_type && <p className="text-xs text-amber-600">{item.meeting_type}{item.location ? ` · ${item.location}` : ""}</p>}
                     {item.meeting_outcome && <StatusBadge status={item.meeting_outcome} className="mt-1" />}
