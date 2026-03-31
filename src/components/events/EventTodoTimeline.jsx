@@ -72,11 +72,12 @@ export default function EventTodoTimeline({ eventId, event }) {
     load();
   };
 
-  // Build timeline: meetings + call logs + completed checklist items
+  // Build timeline: meetings + call logs + completed checklist items + done todos
   const timeline = [
     ...meetings.map(m => ({ ...m, _type: "meeting", _date: new Date(m.meeting_date) })),
     ...callLogs.map(c => ({ ...c, _type: "call", _date: new Date(c.call_date) })),
     ...checklists.filter(c => c.status === "Completed").map(c => ({ ...c, _type: "task", _date: new Date(c.updated_date || c.created_date) })),
+    ...todos.filter(t => t.status === "Done").map(t => ({ ...t, _type: "todo_done", _date: new Date(t.updated_date || t.created_date) })),
   ].sort((a, b) => b._date - a._date);
 
   const activeTodos = todos.filter(t => t.status !== "Done");
@@ -155,17 +156,19 @@ export default function EventTodoTimeline({ eventId, event }) {
             <div className="absolute left-3 top-0 bottom-0 w-px bg-border" />
             {timeline.map((item, i) => (
               <div key={i} className="relative flex gap-3">
-                <div className={`absolute -left-5 mt-1 h-6 w-6 rounded-full flex items-center justify-center shrink-0 border-2 border-background ${item._type === "meeting" ? "bg-primary/10" : item._type === "call" ? "bg-amber-100" : "bg-green-100"}`}>
+                <div className={`absolute -left-5 mt-1 h-6 w-6 rounded-full flex items-center justify-center shrink-0 border-2 border-background ${item._type === "meeting" ? "bg-primary/10" : item._type === "call" ? "bg-amber-100" : item._type === "todo_done" ? "bg-primary/20" : "bg-green-100"}`}>
                   {item._type === "meeting" && <Calendar className="h-3 w-3 text-primary" />}
                   {item._type === "call" && <FileText className="h-3 w-3 text-amber-600" />}
                   {item._type === "task" && <CheckCircle2 className="h-3 w-3 text-green-600" />}
+                  {item._type === "todo_done" && <CheckCircle2 className="h-3 w-3 text-primary" />}
                 </div>
                 <div className="flex-1 rounded-lg bg-secondary/30 p-3 text-sm">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <p className="font-medium">
                       {item._type === "meeting" && `${item.meeting_type} with ${item.lead_name || "client"}`}
-                      {item._type === "call" && `Call with ${item.person_contacted}`}
-                      {item._type === "task" && `✓ ${item.task_name}`}
+                        {item._type === "call" && `Call with ${item.person_contacted}`}
+                        {item._type === "task" && `✓ ${item.task_name}`}
+                        {item._type === "todo_done" && <span className="line-through text-muted-foreground">✓ {item.action}</span>}
                     </p>
                     <p className="text-xs text-muted-foreground">{format(item._date, "MMM d, h:mm a")}</p>
                   </div>
@@ -173,6 +176,7 @@ export default function EventTodoTimeline({ eventId, event }) {
                   {item._type === "meeting" && item.meeting_notes && <p className="text-xs text-muted-foreground mt-1">{item.meeting_notes}</p>}
                   {item._type === "call" && item.call_notes && <p className="text-xs text-muted-foreground mt-1">{item.call_notes}</p>}
                   {item._type === "task" && item.assigned_to && <p className="text-xs text-muted-foreground mt-1">Assigned to {item.assigned_to}</p>}
+                  {item._type === "todo_done" && item.owner && <p className="text-xs text-muted-foreground mt-1">👤 {item.owner}{item.notes ? ` · ${item.notes}` : ""}</p>}
                 </div>
               </div>
             ))}

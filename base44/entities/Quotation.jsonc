@@ -44,9 +44,22 @@
       "type": "string",
       "title": "Quote Table (pasted from Excel)"
     },
+    "subtotal": {
+      "type": "number",
+      "title": "Subtotal"
+    },
+    "gst_rate": {
+      "type": "number",
+      "title": "GST Rate (%)",
+      "default": 18
+    },
+    "gst_amount": {
+      "type": "number",
+      "title": "GST Amount"
+    },
     "total_amount": {
       "type": "number",
-      "title": "Total Amount"
+      "title": "Total Amount (incl. GST)"
     },
     "notes": {
       "type": "string",
@@ -68,6 +81,11 @@
     "prepared_by": {
       "type": "string",
       "title": "Prepared By"
+    },
+    "accepted_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Accepted At"
     }
   },
   "required": [

@@ -1,0 +1,27 @@
+{
+  "name": "BrandSettings",
+  "type": "object",
+  "properties": {
+    "logo_url": {
+      "type": "string",
+      "title": "Logo URL"
+    },
+    "company_name": {
+      "type": "string",
+      "title": "Company Name"
+    },
+    "tagline": {
+      "type": "string",
+      "title": "Tagline"
+    },
+    "email": {
+      "type": "string",
+      "title": "Contact Email"
+    },
+    "phone": {
+      "type": "string",
+      "title": "Contact Phone"
+    }
+  },
+  "required": []
+}

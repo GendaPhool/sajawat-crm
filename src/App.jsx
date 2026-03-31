@@ -17,6 +17,7 @@ import Expenses from './pages/Expenses';
 import Finance from './pages/Finance';
 import CalendarPage from './pages/CalendarPage';
 import ToDo from './pages/ToDo';
+import QuotationView from './pages/QuotationView';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -69,7 +70,10 @@ function App() {
     <AuthProvider>
       <QueryClientProvider client={queryClientInstance}>
         <Router>
-          <AuthenticatedApp />
+          <Routes>
+            <Route path="/quote/:id" element={<QuotationView />} />
+            <Route path="/*" element={<AuthenticatedApp />} />
+          </Routes>
         </Router>
         <Toaster />
       </QueryClientProvider>
