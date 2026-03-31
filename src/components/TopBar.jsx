@@ -1,7 +1,7 @@
-import { Menu, Bell, Search } from "lucide-react";
+import { Menu, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useState, useEffect } from "react";
+import GlobalSearch from "./GlobalSearch";
 import { base44 } from "@/api/base44Client";
 
 export default function TopBar({ onMenuClick }) {
@@ -23,13 +23,7 @@ export default function TopBar({ onMenuClick }) {
       </Button>
 
       <div className="hidden md:flex flex-1 max-w-md">
-        <div className="relative w-full">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search leads, events, vendors..."
-            className="pl-9 bg-secondary/50 border-0 focus-visible:ring-1"
-          />
-        </div>
+        <GlobalSearch />
       </div>
 
       <div className="flex-1 md:hidden" />

@@ -1,0 +1,77 @@
+{
+  "name": "Quotation",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "title": "Event ID"
+    },
+    "event_name": {
+      "type": "string",
+      "title": "Event Name"
+    },
+    "client_name": {
+      "type": "string",
+      "title": "Client Name"
+    },
+    "version": {
+      "type": "number",
+      "title": "Version",
+      "default": 1
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Draft",
+        "Sent",
+        "Accepted",
+        "Rejected",
+        "Revised"
+      ],
+      "default": "Draft"
+    },
+    "quote_number": {
+      "type": "string",
+      "title": "Quote Number"
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date",
+      "title": "Valid Until"
+    },
+    "table_data": {
+      "type": "string",
+      "title": "Quote Table (pasted from Excel)"
+    },
+    "total_amount": {
+      "type": "number",
+      "title": "Total Amount"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Additional Notes"
+    },
+    "terms_conditions": {
+      "type": "string",
+      "title": "Terms & Conditions"
+    },
+    "sent_to_email": {
+      "type": "string",
+      "title": "Sent To Email"
+    },
+    "sent_date": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Sent Date"
+    },
+    "prepared_by": {
+      "type": "string",
+      "title": "Prepared By"
+    }
+  },
+  "required": [
+    "event_id",
+    "client_name"
+  ]
+}

@@ -15,6 +15,7 @@ import EventFinanceSummary from "../components/events/EventFinanceSummary";
 import EventTodoTimeline from "../components/events/EventTodoTimeline";
 import EventFormDialog from "../components/events/EventFormDialog";
 import ClientPayment from "../components/events/ClientPayment";
+import EventQuotation from "../components/events/EventQuotation";
 import { format } from "date-fns";
 
 export default function EventDetail() {
@@ -76,7 +77,9 @@ export default function EventDetail() {
           </div>
           <p className="text-sm text-muted-foreground mt-1">{event.client_name}</p>
         </div>
-        <Button variant="outline" onClick={() => setShowEdit(true)}>Edit Event</Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setShowEdit(true)}>Edit Event</Button>
+        </div>
       </div>
 
       {/* Quick Info */}
@@ -122,6 +125,7 @@ export default function EventDetail() {
           <TabsTrigger value="expenses">Expenses</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
           <TabsTrigger value="calls">Call Logs</TabsTrigger>
+          <TabsTrigger value="quotation">Quotation</TabsTrigger>
           <TabsTrigger value="files">Files</TabsTrigger>
         </TabsList>
         <TabsContent value="todo"><EventTodoTimeline eventId={id} event={event} /></TabsContent>
@@ -130,6 +134,7 @@ export default function EventDetail() {
         <TabsContent value="expenses"><EventExpenses eventId={id} /></TabsContent>
         <TabsContent value="payments"><ClientPayment event={event} onEventUpdate={handleEventUpdate} /></TabsContent>
         <TabsContent value="calls"><EventCallLogs eventId={id} /></TabsContent>
+        <TabsContent value="quotation"><EventQuotation event={event} /></TabsContent>
         <TabsContent value="files"><EventFiles eventId={id} /></TabsContent>
       </Tabs>
 
