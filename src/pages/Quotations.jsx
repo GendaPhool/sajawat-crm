@@ -80,8 +80,9 @@ export default function Quotations() {
   };
 
   const handleDelete = async (id) => {
-    await base44.entities.Quotation.delete(id);
+    if (!id) return;
     setDeletingId(null);
+    await base44.entities.Quotation.delete(id).catch(() => {});
     load();
   };
 
