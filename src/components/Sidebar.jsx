@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Users, CalendarDays, PartyPopper, Store, Receipt,
-  BarChart3, Calendar, X, Flower2, CheckSquare
+  BarChart3, Calendar, X, Flower2, CheckSquare, FileText
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +15,7 @@ const navItems = [
   { label: "Finance", icon: BarChart3, path: "/finance" },
   { label: "Calendar", icon: Calendar, path: "/calendar" },
   { label: "To-Do", icon: CheckSquare, path: "/todo" },
+  { label: "Quotations", icon: FileText, path: "/quotations" },
 ];
 
 export default function Sidebar({ open, onClose }) {

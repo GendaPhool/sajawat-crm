@@ -15,7 +15,7 @@ const defaultMeeting = {
   meeting_owner: "", meeting_notes: "", meeting_outcome: "Scheduled", location: ""
 };
 
-export default function MeetingFormDialog({ open, onOpenChange, meeting, onSave, leads = [], users = [] }) {
+export default function MeetingFormDialog({ open, onOpenChange, meeting, onSave, leads = [], events = [], users = [] }) {
   const [form, setForm] = useState(defaultMeeting);
   const [leadSearch, setLeadSearch] = useState("");
   const [showLeadDropdown, setShowLeadDropdown] = useState(false);
@@ -45,11 +45,16 @@ export default function MeetingFormDialog({ open, onOpenChange, meeting, onSave,
     setSaving(false);
   };
 
-  const filteredLeads = leads.filter(l => l.client_name.toLowerCase().includes(leadSearch.toLowerCase()));
+  // Combine leads and events into a single searchable list
+  const allContacts = [
+    ...leads.map(l => ({ id: l.id, name: l.client_name, type: "lead", sub: l.lead_status })),
+    ...events.map(e => ({ id: e.id, name: e.client_name, type: "event", sub: e.event_name, event_id: e.id })),
+  ];
+  const filteredContacts = allContacts.filter(c => c.name?.toLowerCase().includes(leadSearch.toLowerCase()) || c.sub?.toLowerCase().includes(leadSearch.toLowerCase()));
 
-  const handleLeadSelect = (lead) => {
-    setForm(f => ({ ...f, lead_id: lead.id, lead_name: lead.client_name }));
-    setLeadSearch(lead.client_name);
+  const handleLeadSelect = (contact) => {
+    setForm(f => ({ ...f, lead_id: contact.type === "lead" ? contact.id : "", event_id: contact.type === "event" ? contact.id : f.event_id, lead_name: contact.name }));
+    setLeadSearch(contact.name);
     setShowLeadDropdown(false);
   };
 
@@ -71,12 +76,13 @@ export default function MeetingFormDialog({ open, onOpenChange, meeting, onSave,
               onFocus={() => setShowLeadDropdown(true)}
               placeholder="Type to search leads..."
             />
-            {showLeadDropdown && leadSearch && filteredLeads.length > 0 && (
-              <div className="absolute z-50 w-full mt-1 rounded-lg border border-border bg-popover shadow-lg max-h-40 overflow-y-auto">
-                {filteredLeads.slice(0, 8).map(l => (
-                  <button key={l.id} type="button" className="w-full text-left px-3 py-2 text-sm hover:bg-secondary"
-                    onClick={() => handleLeadSelect(l)}>
-                    {l.client_name} <span className="text-xs text-muted-foreground">— {l.lead_status}</span>
+            {showLeadDropdown && leadSearch && filteredContacts.length > 0 && (
+              <div className="absolute z-50 w-full mt-1 rounded-lg border border-border bg-popover shadow-lg max-h-48 overflow-y-auto">
+                {filteredContacts.slice(0, 10).map((c, i) => (
+                  <button key={i} type="button" className="w-full text-left px-3 py-2 text-sm hover:bg-secondary flex items-center justify-between"
+                    onClick={() => handleLeadSelect(c)}>
+                    <span>{c.name}</span>
+                    <span className="text-xs text-muted-foreground">{c.type === "event" ? `🎉 ${c.sub}` : c.sub}</span>
                   </button>
                 ))}
               </div>

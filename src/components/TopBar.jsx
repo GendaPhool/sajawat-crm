@@ -1,8 +1,8 @@
-import { Menu, Bell } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Menu } from "lucide-react";
 import { useState, useEffect } from "react";
 import GlobalSearch from "./GlobalSearch";
 import { base44 } from "@/api/base44Client";
+import NotificationBell from "./TopBar/NotificationBell";
 
 export default function TopBar({ onMenuClick }) {
   const [user, setUser] = useState(null);
@@ -29,10 +29,7 @@ export default function TopBar({ onMenuClick }) {
       <div className="flex-1 md:hidden" />
 
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" className="relative">
-          <Bell className="h-4.5 w-4.5" />
-          <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-accent" />
-        </Button>
+        <NotificationBell />
 
         <div className="flex items-center gap-2">
           <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">

@@ -23,6 +23,8 @@ export default function ToDo() {
   const [showMeeting, setShowMeeting] = useState(false);
   const [meetingEvent, setMeetingEvent] = useState(null);
   const [form, setForm] = useState({ event_id: "", event_name: "", action: "", owner: "", due_date: "", status: "Pending", notes: "" });
+  const [eventSearch, setEventSearch] = useState("");
+  const [showEventDrop, setShowEventDrop] = useState(false);
   const [statusFilter, setStatusFilter] = useState("active");
 
   const load = async () => {
@@ -87,6 +89,8 @@ export default function ToDo() {
     return true;
   });
 
+  const doneTodos = statusFilter === "done" ? filtered : [];
+
   // Sort by: overdue first, then by due_date
   const sorted = [...filtered].sort((a, b) => {
     if (!a.due_date) return 1;
@@ -119,14 +123,17 @@ export default function ToDo() {
         ))}
       </div>
 
-      {overdue.length > 0 && (
-        <TodoSection title="🔴 Overdue" items={overdue} eventMap={eventMap} onStatusChange={handleStatusChange} onEdit={(t) => { setEditingTodo(t); setForm({ ...t }); setShowForm(true); }} onDelete={handleDelete} onScheduleMeeting={handleScheduleMeeting} />
+      {statusFilter !== "done" && overdue.length > 0 && (
+        <TodoSection title="🔴 Overdue" items={overdue} eventMap={eventMap} onStatusChange={handleStatusChange} onEdit={(t) => { setEditingTodo(t); setForm({ ...t }); setEventSearch(t.event_name || ""); setShowForm(true); }} onDelete={handleDelete} onScheduleMeeting={handleScheduleMeeting} />
       )}
-      {dueToday.length > 0 && (
-        <TodoSection title="🟡 Due Today" items={dueToday} eventMap={eventMap} onStatusChange={handleStatusChange} onEdit={(t) => { setEditingTodo(t); setForm({ ...t }); setShowForm(true); }} onDelete={handleDelete} onScheduleMeeting={handleScheduleMeeting} />
+      {statusFilter !== "done" && dueToday.length > 0 && (
+        <TodoSection title="🟡 Due Today" items={dueToday} eventMap={eventMap} onStatusChange={handleStatusChange} onEdit={(t) => { setEditingTodo(t); setForm({ ...t }); setEventSearch(t.event_name || ""); setShowForm(true); }} onDelete={handleDelete} onScheduleMeeting={handleScheduleMeeting} />
       )}
-      {upcoming.length > 0 && (
-        <TodoSection title="🟢 Upcoming" items={upcoming} eventMap={eventMap} onStatusChange={handleStatusChange} onEdit={(t) => { setEditingTodo(t); setForm({ ...t }); setShowForm(true); }} onDelete={handleDelete} onScheduleMeeting={handleScheduleMeeting} />
+      {statusFilter !== "done" && upcoming.length > 0 && (
+        <TodoSection title="🟢 Upcoming" items={upcoming} eventMap={eventMap} onStatusChange={handleStatusChange} onEdit={(t) => { setEditingTodo(t); setForm({ ...t }); setEventSearch(t.event_name || ""); setShowForm(true); }} onDelete={handleDelete} onScheduleMeeting={handleScheduleMeeting} />
+      )}
+      {statusFilter === "done" && filtered.length > 0 && (
+        <TodoSection title="✅ Completed" items={filtered} eventMap={eventMap} onStatusChange={handleStatusChange} onEdit={(t) => { setEditingTodo(t); setForm({ ...t }); setEventSearch(t.event_name || ""); setShowForm(true); }} onDelete={handleDelete} onScheduleMeeting={handleScheduleMeeting} />
       )}
       {filtered.length === 0 && (
         <div className="text-center py-16 text-muted-foreground">
@@ -136,20 +143,32 @@ export default function ToDo() {
         </div>
       )}
 
-      <Dialog open={showForm} onOpenChange={setShowForm}>
+      <Dialog open={showForm} onOpenChange={(v) => { setShowForm(v); if (!v) { setEditingTodo(null); setEventSearch(""); } }}>
         <DialogContent className="max-w-sm">
           <DialogHeader><DialogTitle>{editingTodo ? "Edit Action" : "Add Next Action"}</DialogTitle></DialogHeader>
           <form onSubmit={handleSave} className="space-y-3">
-            <div>
+            <div className="relative">
               <Label>Event *</Label>
-              <Select value={form.event_id} onValueChange={v => setForm(f => ({ ...f, event_id: v }))}>
-                <SelectTrigger><SelectValue placeholder="Select event..." /></SelectTrigger>
-                <SelectContent>
-                  {events.filter(e => e.event_status !== "Completed" && e.event_status !== "Lost").map(e => (
-                    <SelectItem key={e.id} value={e.id}>{e.event_name}</SelectItem>
+              <Input
+                value={eventSearch}
+                onChange={e => { setEventSearch(e.target.value); setShowEventDrop(true); if (!e.target.value) setForm(f => ({ ...f, event_id: "", event_name: "" })); }}
+                onFocus={() => setShowEventDrop(true)}
+                placeholder="Type to search events..."
+              />
+              {showEventDrop && eventSearch && (
+                <div className="absolute z-50 w-full mt-1 rounded-lg border border-border bg-popover shadow-lg max-h-48 overflow-y-auto">
+                  {events.filter(e => e.event_name?.toLowerCase().includes(eventSearch.toLowerCase())).slice(0, 10).map(e => (
+                    <button key={e.id} type="button" className="w-full text-left px-3 py-2 text-sm hover:bg-secondary flex items-center justify-between"
+                      onClick={() => { setForm(f => ({ ...f, event_id: e.id, event_name: e.event_name })); setEventSearch(e.event_name); setShowEventDrop(false); }}>
+                      <span>{e.event_name}</span>
+                      <span className="text-xs text-muted-foreground">{e.event_status}</span>
+                    </button>
                   ))}
-                </SelectContent>
-              </Select>
+                  {events.filter(e => e.event_name?.toLowerCase().includes(eventSearch.toLowerCase())).length === 0 && (
+                    <p className="text-xs text-muted-foreground px-3 py-2">No events found</p>
+                  )}
+                </div>
+              )}
             </div>
             <div><Label>Next Action *</Label><Input value={form.action} onChange={e => setForm(f => ({ ...f, action: e.target.value }))} required placeholder="What needs to be done?" /></div>
             <div className="grid grid-cols-2 gap-2">
@@ -175,7 +194,7 @@ export default function ToDo() {
             </div>
             <div><Label>Notes</Label><Textarea value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} rows={2} /></div>
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
+              <Button type="button" variant="outline" onClick={() => { setShowForm(false); setEditingTodo(null); setEventSearch(""); }}>Cancel</Button>
               <Button type="submit">{editingTodo ? "Update" : "Add"}</Button>
             </div>
           </form>

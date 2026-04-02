@@ -26,14 +26,16 @@ export default function EventTodoTimeline({ eventId, event }) {
   const load = async () => {
     const [todoData, meetingData, callData, checkData, userData, leadData] = await Promise.all([
       base44.entities.Todo.filter({ event_id: eventId }),
-      base44.entities.Meeting.filter({ event_id: eventId }),
+      base44.entities.Meeting.list("-meeting_date", 200).catch(() => []),
       base44.entities.CallLog.filter({ event_id: eventId }),
       base44.entities.Checklist.filter({ event_id: eventId }),
       base44.entities.User.list().catch(() => []),
       base44.entities.Lead.list("-created_date", 50),
     ]);
     setTodos(todoData);
-    setMeetings(meetingData);
+    // Filter meetings that belong to this event (by event_id) OR lead linked to this event
+    const relatedMeetings = meetingData.filter(m => m.event_id === eventId || (event?.lead_id && m.lead_id === event.lead_id) || m.lead_name === event?.client_name);
+    setMeetings(relatedMeetings);
     setCallLogs(callData);
     setChecklists(checkData);
     setUsers(userData);
@@ -72,12 +74,12 @@ export default function EventTodoTimeline({ eventId, event }) {
     load();
   };
 
-  // Build timeline: meetings + call logs + completed checklist items + done todos
+  // Build timeline: meetings + call logs + completed checklist items + ALL todos (done)
   const timeline = [
     ...meetings.map(m => ({ ...m, _type: "meeting", _date: new Date(m.meeting_date) })),
     ...callLogs.map(c => ({ ...c, _type: "call", _date: new Date(c.call_date) })),
     ...checklists.filter(c => c.status === "Completed").map(c => ({ ...c, _type: "task", _date: new Date(c.updated_date || c.created_date) })),
-    ...todos.filter(t => t.status === "Done").map(t => ({ ...t, _type: "todo_done", _date: new Date(t.updated_date || t.created_date) })),
+    ...todos.filter(t => t.status === "Done").map(t => ({ ...t, _type: "todo_done", _date: new Date(t.updated_date || t.created_date), _due: t.due_date })),
   ].sort((a, b) => b._date - a._date);
 
   const activeTodos = todos.filter(t => t.status !== "Done");
@@ -166,11 +168,14 @@ export default function EventTodoTimeline({ eventId, event }) {
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <p className="font-medium">
                       {item._type === "meeting" && `${item.meeting_type} with ${item.lead_name || "client"}`}
-                        {item._type === "call" && `Call with ${item.person_contacted}`}
-                        {item._type === "task" && `✓ ${item.task_name}`}
-                        {item._type === "todo_done" && <span className="line-through text-muted-foreground">✓ {item.action}</span>}
+                      {item._type === "call" && `Call with ${item.person_contacted}`}
+                      {item._type === "task" && `✓ ${item.task_name}`}
+                      {item._type === "todo_done" && <span className="line-through text-muted-foreground">✓ {item.action}</span>}
                     </p>
-                    <p className="text-xs text-muted-foreground">{format(item._date, "MMM d, h:mm a")}</p>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-xs text-muted-foreground">{format(item._date, "MMM d, yyyy 'at' h:mm a")}</p>
+                      {item._type === "todo_done" && item._due && <p className="text-xs text-muted-foreground">· Due: {item._due}</p>}
+                    </div>
                   </div>
                   {item._type === "meeting" && item.meeting_outcome && <StatusBadge status={item.meeting_outcome} className="mt-1" />}
                   {item._type === "meeting" && item.meeting_notes && <p className="text-xs text-muted-foreground mt-1">{item.meeting_notes}</p>}

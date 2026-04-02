@@ -6,6 +6,10 @@
       "type": "string",
       "title": "Event ID"
     },
+    "lead_id": {
+      "type": "string",
+      "title": "Lead ID"
+    },
     "event_name": {
       "type": "string",
       "title": "Event Name"
@@ -40,6 +44,10 @@
       "format": "date",
       "title": "Valid Until"
     },
+    "items_json": {
+      "type": "string",
+      "title": "Line Items (JSON)"
+    },
     "table_data": {
       "type": "string",
       "title": "Quote Table (pasted from Excel)"
@@ -47,6 +55,10 @@
     "subtotal": {
       "type": "number",
       "title": "Subtotal"
+    },
+    "total_discount": {
+      "type": "number",
+      "title": "Total Discount"
     },
     "gst_rate": {
       "type": "number",

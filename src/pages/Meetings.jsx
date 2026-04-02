@@ -16,6 +16,7 @@ export default function Meetings() {
   const [meetings, setMeetings] = useState([]);
   const [leads, setLeads] = useState([]);
   const [users, setUsers] = useState([]);
+  const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingMeeting, setEditingMeeting] = useState(null);
@@ -25,14 +26,16 @@ export default function Meetings() {
   const [outcomeFilter, setOutcomeFilter] = useState("all");
 
   const loadMeetings = async () => {
-    const [data, leadData, userData] = await Promise.all([
+    const [data, leadData, userData, eventData] = await Promise.all([
       base44.entities.Meeting.list("-meeting_date", 200),
       base44.entities.Lead.list("-created_date", 200),
       base44.entities.User.list().catch(() => []),
+      base44.entities.Event.list("-created_date", 200).catch(() => []),
     ]);
     setMeetings(data);
     setLeads(leadData);
     setUsers(userData);
+    setEvents(eventData);
     setLoading(false);
   };
 
@@ -145,7 +148,7 @@ export default function Meetings() {
         </div>
       )}
 
-      <MeetingFormDialog open={showForm} onOpenChange={setShowForm} meeting={editingMeeting} onSave={handleSave} leads={leads.filter(l => l.lead_status !== "Lost")} users={users} />
+      <MeetingFormDialog open={showForm} onOpenChange={setShowForm} meeting={editingMeeting} onSave={handleSave} leads={leads} events={events} users={users} />
     </div>
   );
 }
