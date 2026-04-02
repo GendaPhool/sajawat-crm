@@ -1,4 +1,5 @@
 import { Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import GlobalSearch from "./GlobalSearch";
 import { base44 } from "@/api/base44Client";
