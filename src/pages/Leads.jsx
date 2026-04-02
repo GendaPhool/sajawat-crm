@@ -45,7 +45,7 @@ export default function Leads() {
 
   const loadLeads = async () => {
     const [data, userData] = await Promise.all([
-      base44.entities.Lead.list("-created_date", 200),
+      base44.entities.Lead.list("-created_date", 200).catch(() => []),
       base44.entities.User.list().catch(() => []),
     ]);
     setLeads(data);
