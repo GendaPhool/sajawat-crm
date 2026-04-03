@@ -8,7 +8,7 @@
     },
     "company_name": {
       "type": "string",
-      "title": "Company Name"
+      "title": "Brand Headline / Company Name"
     },
     "tagline": {
       "type": "string",
@@ -20,7 +20,7 @@
     },
     "phone": {
       "type": "string",
-      "title": "Contact Phone"
+      "title": "Contact Phone / WhatsApp"
     },
     "address": {
       "type": "string",
@@ -32,7 +32,19 @@
     },
     "website": {
       "type": "string",
-      "title": "Website"
+      "title": "Website URL"
+    },
+    "instagram": {
+      "type": "string",
+      "title": "Instagram Handle / URL"
+    },
+    "facebook": {
+      "type": "string",
+      "title": "Facebook Page URL"
+    },
+    "whatsapp": {
+      "type": "string",
+      "title": "WhatsApp Number"
     },
     "default_tc": {
       "type": "string",

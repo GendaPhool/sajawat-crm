@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { Plus, Search, FileText, Send, CheckCircle2, XCircle, Clock, Copy, Trash2, Eye, Edit2, Download } from "lucide-react";
+import { Plus, Search, FileText, Send, CheckCircle2, XCircle, Clock, Copy, Trash2, Eye, Edit2, Download, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,6 +12,7 @@ import { Link } from "react-router-dom";
 import StatusBadge from "../components/StatusBadge";
 import CurrencyDisplay from "../components/CurrencyDisplay";
 import QuotationForm from "../components/quotations/QuotationForm";
+import BrandSettingsDialog from "../components/quotations/BrandSettingsDialog";
 
 const STATUS_COLOR = {
   "Draft": "bg-gray-100 text-gray-600",
@@ -33,6 +34,7 @@ export default function Quotations() {
   const [showForm, setShowForm] = useState(false);
   const [editingQuote, setEditingQuote] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+  const [showBrandSettings, setShowBrandSettings] = useState(false);
 
   const load = async () => {
     const [qData, eData, lData, uData, bData] = await Promise.all([
@@ -121,9 +123,14 @@ export default function Quotations() {
           <h1 className="text-2xl font-bold tracking-tight font-display">Quotations</h1>
           <p className="text-sm text-muted-foreground mt-1">Central repository for all client quotations</p>
         </div>
-        <Button onClick={() => { setEditingQuote(null); setShowForm(true); }} className="gap-2">
-          <Plus className="h-4 w-4" /> New Quotation
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setShowBrandSettings(true)} className="gap-2">
+            <Settings className="h-4 w-4" /> Brand Settings
+          </Button>
+          <Button onClick={() => { setEditingQuote(null); setShowForm(true); }} className="gap-2">
+            <Plus className="h-4 w-4" /> New Quotation
+          </Button>
+        </div>
       </div>
 
       {/* Stats */}
@@ -262,6 +269,13 @@ export default function Quotations() {
         brand={brand}
         onSave={handleSave}
         allQuotes={quotes}
+      />
+
+      <BrandSettingsDialog
+        open={showBrandSettings}
+        onOpenChange={setShowBrandSettings}
+        brand={brand}
+        onSaved={load}
       />
     </div>
   );
