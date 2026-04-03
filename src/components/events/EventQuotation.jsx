@@ -52,7 +52,7 @@ export default function EventQuotation({ event }) {
   const [pastedRaw, setPastedRaw] = useState("");
   const [copiedId, setCopiedId] = useState(null);
   const [showBrandSettings, setShowBrandSettings] = useState(false);
-  const [brandForm, setBrandForm] = useState({ logo_url: "", company_name: "Sajawat", tagline: "by Genda Phool · Crafting Memories", email: "events@sajawat.com", phone: "+91 XXXXXXXXXX" });
+  const [brandForm, setBrandForm] = useState({ logo_url: "", company_name: "Sajawat", tagline: "by Genda Phool · Crafting Memories", email: "events@sajawat.com", phone: "+91 XXXXXXXXXX", address: "", gst_number: "", default_tc: "" });
   const [logoUploading, setLogoUploading] = useState(false);
   const [form, setForm] = useState({ quote_number: "", valid_until: "", subtotal: "", gst_rate: 18, table_data: "", notes: "", terms_conditions: DEFAULT_TC, sent_to_email: event?.client_email || "", prepared_by: "" });
 
@@ -67,7 +67,7 @@ export default function EventQuotation({ event }) {
     ]);
     setQuotes(qData.sort((a, b) => (b.version || 1) - (a.version || 1)));
     setUsers(uData);
-    if (bData[0]) { setBrand(bData[0]); setBrandForm({ logo_url: bData[0].logo_url || "", company_name: bData[0].company_name || "Sajawat", tagline: bData[0].tagline || "by Genda Phool · Crafting Memories", email: bData[0].email || "events@sajawat.com", phone: bData[0].phone || "+91 XXXXXXXXXX" }); }
+    if (bData[0]) { setBrand(bData[0]); setBrandForm({ logo_url: bData[0].logo_url || "", company_name: bData[0].company_name || "Sajawat", tagline: bData[0].tagline || "by Genda Phool · Crafting Memories", email: bData[0].email || "events@sajawat.com", phone: bData[0].phone || "+91 XXXXXXXXXX", address: bData[0].address || "", gst_number: bData[0].gst_number || "", default_tc: bData[0].default_tc || "" }); }
   };
 
   useEffect(() => { load(); }, [event.id]);
@@ -395,6 +395,12 @@ export default function EventQuotation({ event }) {
             <div><Label>Tagline</Label><Input value={brandForm.tagline} onChange={e => setBrandForm(f => ({ ...f, tagline: e.target.value }))} /></div>
             <div><Label>Contact Email</Label><Input value={brandForm.email} onChange={e => setBrandForm(f => ({ ...f, email: e.target.value }))} /></div>
             <div><Label>Contact Phone</Label><Input value={brandForm.phone} onChange={e => setBrandForm(f => ({ ...f, phone: e.target.value }))} /></div>
+            <div><Label>Company Address</Label><Input value={brandForm.address} onChange={e => setBrandForm(f => ({ ...f, address: e.target.value }))} placeholder="Full address for quotation footer" /></div>
+            <div><Label>GST Number</Label><Input value={brandForm.gst_number} onChange={e => setBrandForm(f => ({ ...f, gst_number: e.target.value }))} placeholder="GST registration number" /></div>
+            <div>
+              <Label>Default Terms & Conditions</Label>
+              <textarea value={brandForm.default_tc} onChange={e => setBrandForm(f => ({ ...f, default_tc: e.target.value }))} rows={4} placeholder="These will auto-apply to all new quotations..." className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring mt-1 resize-none" />
+            </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setShowBrandSettings(false)}>Cancel</Button>
               <Button onClick={handleSaveBrand}>Save Brand</Button>

@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Users, CalendarDays, PartyPopper, Store, Receipt,
-  BarChart3, Calendar, X, Flower2, CheckSquare, FileText, UserCheck
+  BarChart3, Calendar, X, Flower2, CheckSquare, FileText, UserCheck, Building2
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +11,7 @@ const navItems = [
   { label: "Customers", icon: UserCheck, path: "/customers" },
   { label: "Meetings", icon: CalendarDays, path: "/meetings" },
   { label: "Events", icon: PartyPopper, path: "/events" },
+  { label: "Venues", icon: Building2, path: "/venues" },
   { label: "Vendors", icon: Store, path: "/vendors" },
   { label: "Expenses", icon: Receipt, path: "/expenses" },
   { label: "Finance", icon: BarChart3, path: "/finance" },

@@ -86,17 +86,18 @@ export default function QuotationView() {
 
       {/* Quote document */}
       <div ref={printRef} className="max-w-3xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden print:shadow-none print:rounded-none">
-        {/* HEADER */}
-        <div className="bg-gradient-to-r from-indigo-700 to-purple-600 p-10 text-center">
+        {/* HEADER - blush pink gradient */}
+        <div className="p-10 text-center" style={{background: "linear-gradient(135deg, #fce7f3 0%, #fbcfe8 50%, #f9a8d4 100%)"}}
+        >
           {logoUrl ? (
             <img src={logoUrl} alt="Logo" className="h-16 mx-auto mb-3 object-contain" />
           ) : (
-            <div className="h-14 w-14 rounded-2xl bg-white/20 flex items-center justify-center mx-auto mb-3">
-              <span className="text-white text-2xl font-bold">{companyName.charAt(0)}</span>
+            <div className="h-14 w-14 rounded-2xl bg-pink-200/60 flex items-center justify-center mx-auto mb-3">
+              <span className="text-pink-800 text-2xl font-bold">{companyName.charAt(0)}</span>
             </div>
           )}
-          <h1 className="text-white text-3xl font-bold tracking-wide">{companyName}</h1>
-          <p className="text-white/80 text-sm mt-1">{tagline}</p>
+          <h1 className="text-pink-900 text-3xl font-bold tracking-wide">{companyName}</h1>
+          <p className="text-pink-700/80 text-sm mt-1">{tagline}</p>
         </div>
 
         {/* Quote meta */}
@@ -116,7 +117,7 @@ export default function QuotationView() {
         </div>
 
         {/* Event details */}
-        <div className="px-8 py-4 border-b bg-indigo-50/40">
+        <div className="px-8 py-4 border-b" style={{background: "#fff0f6"}}>
           <p className="text-sm text-gray-600">
             <span className="font-semibold">Event:</span> {quote.event_name}
             {event?.start_date && <span> · {event.start_date}</span>}
@@ -217,8 +218,10 @@ export default function QuotationView() {
             <p className="text-xs text-gray-500 whitespace-pre-line leading-relaxed">{quote.terms_conditions}</p>
           </div>
         )}
-        <div className="px-8 py-4 bg-indigo-700 text-center">
+        <div className="px-8 py-4 text-center" style={{background: "linear-gradient(135deg, #9d174d 0%, #be185d 100%)"}}>
           <p className="text-white/80 text-xs">{companyName} · {contactEmail} · {contactPhone}</p>
+          {brand?.address && <p className="text-white/60 text-xs mt-0.5">{brand.address}</p>}
+          {brand?.gst_number && <p className="text-white/60 text-xs mt-0.5">GST: {brand.gst_number}</p>}
         </div>
       </div>
     </div>

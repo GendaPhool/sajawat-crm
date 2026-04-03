@@ -18,6 +18,18 @@
       "type": "string",
       "title": "Client Name"
     },
+    "company_name": {
+      "type": "string",
+      "title": "Company Name"
+    },
+    "gst_number": {
+      "type": "string",
+      "title": "Client GST Number"
+    },
+    "billing_address": {
+      "type": "string",
+      "title": "Billing Address"
+    },
     "version": {
       "type": "number",
       "title": "Version",

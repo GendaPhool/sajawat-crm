@@ -53,14 +53,16 @@ export default function Quotations() {
   useEffect(() => { load(); }, []);
 
   const handleSave = async (data) => {
+    let saved;
     if (editingQuote) {
-      await base44.entities.Quotation.update(editingQuote.id, data);
+      saved = await base44.entities.Quotation.update(editingQuote.id, data);
     } else {
-      await base44.entities.Quotation.create(data);
+      saved = await base44.entities.Quotation.create(data);
     }
     setShowForm(false);
     setEditingQuote(null);
     load();
+    return saved;
   };
 
   const handleDuplicate = async (q) => {

@@ -21,6 +21,22 @@
     "phone": {
       "type": "string",
       "title": "Contact Phone"
+    },
+    "address": {
+      "type": "string",
+      "title": "Company Address"
+    },
+    "gst_number": {
+      "type": "string",
+      "title": "GST Number"
+    },
+    "website": {
+      "type": "string",
+      "title": "Website"
+    },
+    "default_tc": {
+      "type": "string",
+      "title": "Default Terms & Conditions"
     }
   },
   "required": []

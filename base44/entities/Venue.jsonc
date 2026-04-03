@@ -1,0 +1,87 @@
+{
+  "name": "Venue",
+  "type": "object",
+  "properties": {
+    "venue_name": {
+      "type": "string",
+      "title": "Venue Name"
+    },
+    "city": {
+      "type": "string",
+      "title": "City"
+    },
+    "address": {
+      "type": "string",
+      "title": "Full Address"
+    },
+    "contact_person": {
+      "type": "string",
+      "title": "Contact Person"
+    },
+    "phone": {
+      "type": "string",
+      "title": "Phone"
+    },
+    "email": {
+      "type": "string",
+      "title": "Email"
+    },
+    "guest_capacity": {
+      "type": "number",
+      "title": "Guest Capacity"
+    },
+    "room_count": {
+      "type": "number",
+      "title": "Room Count"
+    },
+    "venue_type": {
+      "type": "string",
+      "title": "Venue Type",
+      "enum": [
+        "Indoor",
+        "Outdoor",
+        "Both"
+      ]
+    },
+    "event_types_supported": {
+      "type": "array",
+      "title": "Event Types Supported",
+      "items": {
+        "type": "string"
+      }
+    },
+    "relationship": {
+      "type": "string",
+      "title": "Relationship",
+      "enum": [
+        "Partner Venue",
+        "Good Terms",
+        "Neutral",
+        "Bad Terms"
+      ],
+      "default": "Neutral"
+    },
+    "commission_structure": {
+      "type": "string",
+      "title": "Commission Structure"
+    },
+    "price_range": {
+      "type": "string",
+      "title": "Price Range",
+      "enum": [
+        "Budget",
+        "Mid-Range",
+        "Premium",
+        "Luxury"
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "venue_name",
+    "city"
+  ]
+}
