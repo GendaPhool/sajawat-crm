@@ -18,6 +18,14 @@
       "type": "string",
       "title": "Client Email"
     },
+    "bride_name": {
+      "type": "string",
+      "title": "Bride Name"
+    },
+    "groom_name": {
+      "type": "string",
+      "title": "Groom Name"
+    },
     "lead_id": {
       "type": "string",
       "title": "Lead ID"

@@ -9,6 +9,7 @@ import { ExternalLink } from "lucide-react";
 
 const defaultEvent = {
   event_name: "", client_name: "", client_phone: "", client_email: "",
+  bride_name: "", groom_name: "",
   event_location: "", venue: "", start_date: "", end_date: "",
   guest_count: "", event_manager: "", event_status: "Planning",
   total_event_value: "", estimated_cost: "", sales_owner: "", notes: "",
@@ -65,6 +66,14 @@ export default function EventFormDialog({ open, onOpenChange, event, onSave, use
             <div className="col-span-2">
               <Label>Client Email</Label>
               <Input value={form.client_email} onChange={e => setForm(f => ({ ...f, client_email: e.target.value }))} />
+            </div>
+            <div>
+              <Label>Bride Name</Label>
+              <Input value={form.bride_name} onChange={e => setForm(f => ({ ...f, bride_name: e.target.value }))} />
+            </div>
+            <div>
+              <Label>Groom Name</Label>
+              <Input value={form.groom_name} onChange={e => setForm(f => ({ ...f, groom_name: e.target.value }))} />
             </div>
             <div>
               <Label>City / Location</Label>

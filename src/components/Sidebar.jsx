@@ -1,13 +1,14 @@
 import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Users, CalendarDays, PartyPopper, Store, Receipt,
-  BarChart3, Calendar, X, Flower2, CheckSquare, FileText
+  BarChart3, Calendar, X, Flower2, CheckSquare, FileText, UserCheck
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/" },
   { label: "Leads", icon: Users, path: "/leads" },
+  { label: "Customers", icon: UserCheck, path: "/customers" },
   { label: "Meetings", icon: CalendarDays, path: "/meetings" },
   { label: "Events", icon: PartyPopper, path: "/events" },
   { label: "Vendors", icon: Store, path: "/vendors" },

@@ -68,6 +68,8 @@
       "enum": [
         "Fresh",
         "Converted to Opportunity",
+        "Follow Up",
+        "Won",
         "Lost"
       ],
       "default": "Fresh"
