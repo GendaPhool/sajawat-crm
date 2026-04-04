@@ -189,7 +189,7 @@ export default function Quotations() {
                 <tr key={q.id} className={`border-b border-border/50 hover:bg-secondary/20 transition-colors ${i % 2 === 0 ? "bg-card" : "bg-background"}`}>
                   <td className="py-3 px-4">
                     <div>
-                      <p className="font-semibold text-primary">{q.quote_number || `Quote v${q.version}`}</p>
+                      <a href={`/quote/${q.id}`} target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">{q.quote_number || `Quote v${q.version}`}</a>
                       <p className="text-xs text-muted-foreground">v{q.version || 1}</p>
                     </div>
                   </td>

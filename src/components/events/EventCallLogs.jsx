@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Plus, Phone } from "lucide-react";
+import VoiceInput from "../VoiceInput";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -66,7 +67,7 @@ export default function EventCallLogs({ eventId }) {
           <form onSubmit={handleSave} className="space-y-3">
             <div><Label>Person Contacted *</Label><Input value={form.person_contacted} onChange={e => setForm(f => ({ ...f, person_contacted: e.target.value }))} required /></div>
             <div><Label>Call Date & Time</Label><Input type="datetime-local" value={form.call_date} onChange={e => setForm(f => ({ ...f, call_date: e.target.value }))} /></div>
-            <div><Label>Notes</Label><Textarea value={form.call_notes} onChange={e => setForm(f => ({ ...f, call_notes: e.target.value }))} rows={3} /></div>
+            <div><Label>Notes</Label><VoiceInput value={form.call_notes} onChange={e => setForm(f => ({ ...f, call_notes: e.target.value }))} rows={3} placeholder="What was discussed..." /></div>
             <div className="flex items-center gap-2">
               <Switch checked={form.follow_up_required} onCheckedChange={v => setForm(f => ({ ...f, follow_up_required: v }))} />
               <Label>Follow-up required</Label>

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { CheckCircle2, Download, Printer } from "lucide-react";
+import { CheckCircle2, Download, Printer, Globe, Instagram, Facebook, MessageCircle, Mail, Phone, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 function parsePastedTable(text) {
@@ -61,9 +61,9 @@ export default function QuotationView() {
   const tableRows = parsePastedTable(quote.table_data || "");
   const logoUrl = brand?.logo_url;
   const companyName = brand?.company_name || "Sajawat";
-  const tagline = brand?.tagline || "by Genda Phool · Crafting Memories";
-  const contactEmail = brand?.email || "events@sajawat.com";
-  const contactPhone = brand?.phone || "+91 XXXXXXXXXX";
+  const tagline = brand?.tagline;
+  const contactEmail = brand?.email;
+  const contactPhone = brand?.phone;
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4 print:py-0 print:px-0 print:bg-white">
@@ -101,7 +101,7 @@ export default function QuotationView() {
         </div>
 
         {/* Quote meta */}
-        <div className="bg-gray-50 px-8 py-5 flex flex-wrap gap-4 justify-between border-b">
+        <div className="px-8 py-4 flex flex-wrap gap-4 justify-between border-b" style={{background:"#fffaf9"}}>
           <div>
             <p className="text-xs text-gray-500 uppercase tracking-wider">Prepared for</p>
             <p className="text-lg font-bold text-gray-800 mt-0.5">{quote.client_name}</p>
@@ -218,10 +218,9 @@ export default function QuotationView() {
             <p className="text-xs text-gray-500 whitespace-pre-line leading-relaxed">{quote.terms_conditions}</p>
           </div>
         )}
-        <div className="px-8 py-4 text-center" style={{background: "linear-gradient(135deg, #9d174d 0%, #be185d 100%)"}}>
-          <p className="text-white/80 text-xs">{companyName} · {contactEmail} · {contactPhone}</p>
-          {brand?.address && <p className="text-white/60 text-xs mt-0.5">{brand.address}</p>}
-          {brand?.gst_number && <p className="text-white/60 text-xs mt-0.5">GST: {brand.gst_number}</p>}
+        <div className="px-8 py-3 flex items-center justify-between flex-wrap gap-2 text-xs" style={{background:"#fff5f9",borderTop:"1px solid #ffd6e8",color:"#be185d"}}>
+          <p style={{opacity:0.75}}>{companyName}{contactEmail ? ` · ${contactEmail}` : ""}{contactPhone ? ` · ${contactPhone}` : ""}</p>
+          {brand?.gst_number && <p style={{opacity:0.6}}>GST: {brand.gst_number}</p>}
         </div>
       </div>
     </div>

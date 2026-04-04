@@ -6,6 +6,17 @@
       "type": "string",
       "title": "Venue Name"
     },
+    "property_category": {
+      "type": "string",
+      "title": "Property Category",
+      "enum": [
+        "5 Star Hotel/Resort",
+        "Heritage/Fort",
+        "3 Star Hotel/Resort",
+        "Lawn/Party Plot",
+        "Other"
+      ]
+    },
     "city": {
       "type": "string",
       "title": "City"
@@ -26,6 +37,14 @@
       "type": "string",
       "title": "Email"
     },
+    "instagram": {
+      "type": "string",
+      "title": "Instagram"
+    },
+    "website": {
+      "type": "string",
+      "title": "Website"
+    },
     "guest_capacity": {
       "type": "number",
       "title": "Guest Capacity"
@@ -33,6 +52,10 @@
     "room_count": {
       "type": "number",
       "title": "Room Count"
+    },
+    "per_day_rate": {
+      "type": "number",
+      "title": "Approx Per Day Rate (\u20b9)"
     },
     "venue_type": {
       "type": "string",
@@ -74,6 +97,39 @@
         "Premium",
         "Luxury"
       ]
+    },
+    "outside_catering_allowed": {
+      "type": "boolean",
+      "title": "Outside Catering Allowed?",
+      "default": false
+    },
+    "late_night_music_allowed": {
+      "type": "boolean",
+      "title": "Late Night Music Allowed?",
+      "default": false
+    },
+    "swimming_pool": {
+      "type": "boolean",
+      "title": "Has Swimming Pool?",
+      "default": false
+    },
+    "beach_front": {
+      "type": "boolean",
+      "title": "Beach Front?",
+      "default": false
+    },
+    "private_beach_access": {
+      "type": "boolean",
+      "title": "Private Beach Access?",
+      "default": false
+    },
+    "licenses_required": {
+      "type": "string",
+      "title": "Licenses Required (PPL, Liquor, Forest Dept, etc.)"
+    },
+    "rate_quotation_url": {
+      "type": "string",
+      "title": "Rate Quotation (PDF/File)"
     },
     "notes": {
       "type": "string",
