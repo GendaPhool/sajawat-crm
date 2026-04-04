@@ -86,18 +86,31 @@ export default function QuotationView() {
 
       {/* Quote document */}
       <div ref={printRef} className="max-w-3xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden print:shadow-none print:rounded-none">
-        {/* HEADER - blush pink gradient */}
-        <div className="p-10 text-center" style={{background: "linear-gradient(135deg, #fce7f3 0%, #fbcfe8 50%, #f9a8d4 100%)"}}
-        >
+        {/* HEADER - compact left-aligned */}
+        <div className="px-8 py-5 flex items-start gap-5" style={{background: "linear-gradient(135deg, #fff5f9 0%, #ffeef5 100%)", borderBottom: "1px solid #ffd6e8"}}>
           {logoUrl ? (
-            <img src={logoUrl} alt="Logo" className="h-16 mx-auto mb-3 object-contain" />
+            <img src={logoUrl} alt="Logo" className="h-14 w-14 object-contain rounded-xl shrink-0" style={{background:"rgba(255,255,255,0.6)"}} />
           ) : (
-            <div className="h-14 w-14 rounded-2xl bg-pink-200/60 flex items-center justify-center mx-auto mb-3">
-              <span className="text-pink-800 text-2xl font-bold">{companyName.charAt(0)}</span>
+            <div className="h-14 w-14 rounded-xl flex items-center justify-center shrink-0" style={{background:"#ffd6e8"}}>
+              <span className="font-bold text-xl" style={{color:"#be185d"}}>{companyName.charAt(0)}</span>
             </div>
           )}
-          <h1 className="text-pink-900 text-3xl font-bold tracking-wide">{companyName}</h1>
-          <p className="text-pink-700/80 text-sm mt-1">{tagline}</p>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="font-bold text-xl tracking-tight" style={{color:"#9d174d"}}>{companyName}</h1>
+              {brand?.gst_number && <span className="text-xs px-2 py-0.5 rounded" style={{background:"#ffd6e8",color:"#9d174d"}}>GST: {brand.gst_number}</span>}
+            </div>
+            {tagline && <p className="text-sm mt-0.5" style={{color:"#be185d",opacity:0.8}}>{tagline}</p>}
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs" style={{color:"#be185d",opacity:0.75}}>
+              {brand?.address && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{brand.address}</span>}
+              {contactPhone && <a href={`tel:${contactPhone}`} className="flex items-center gap-1 hover:opacity-100"><Phone className="h-3 w-3" />{contactPhone}</a>}
+              {contactEmail && <a href={`mailto:${contactEmail}`} className="flex items-center gap-1 hover:opacity-100"><Mail className="h-3 w-3" />{contactEmail}</a>}
+              {brand?.website && <a href={brand.website} target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:opacity-100"><Globe className="h-3 w-3" />{brand.website.replace(/^https?:\/\//, "")}</a>}
+              {brand?.instagram && <a href={brand.instagram.startsWith("http") ? brand.instagram : `https://instagram.com/${brand.instagram.replace("@","")}`} target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:opacity-100"><Instagram className="h-3 w-3" />{brand.instagram}</a>}
+              {brand?.facebook && <a href={brand.facebook} target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:opacity-100"><Facebook className="h-3 w-3" />Facebook</a>}
+              {brand?.whatsapp && <a href={`https://wa.me/${brand.whatsapp.replace(/[^0-9]/g,"")}`} target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:opacity-100"><MessageCircle className="h-3 w-3" />{brand.whatsapp}</a>}
+            </div>
+          </div>
         </div>
 
         {/* Quote meta */}
