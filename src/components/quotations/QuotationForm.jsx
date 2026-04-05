@@ -245,7 +245,7 @@ export default function QuotationForm({ open, onOpenChange, quote, events = [], 
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-4xl max-h-[95vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl w-[calc(100vw-16px)] max-h-[95vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="font-display">{quote ? "Edit Quotation" : "New Quotation"}</DialogTitle>
           </DialogHeader>
@@ -353,7 +353,28 @@ export default function QuotationForm({ open, onOpenChange, quote, events = [], 
                   <Label>Line Items</Label>
                   <Button size="sm" variant="outline" onClick={addItem} className="gap-1 text-xs"><Plus className="h-3 w-3" /> Add Row</Button>
                 </div>
-                <div className="overflow-x-auto rounded-lg border border-border">
+                {/* Mobile: card layout */}
+                <div className="block md:hidden space-y-3">
+                  {items.map((item, idx) => (
+                    <div key={idx} className="rounded-lg border border-border p-3 space-y-2 bg-secondary/10">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-muted-foreground">Item {idx + 1}</span>
+                        <button onClick={() => removeItem(idx)} className="text-destructive p-1"><Trash2 className="h-3.5 w-3.5" /></button>
+                      </div>
+                      <Input value={item.particulars} onChange={e => updateItem(idx, "particulars", e.target.value)} className="h-8 text-xs" placeholder="Item name" />
+                      <Input value={item.details} onChange={e => updateItem(idx, "details", e.target.value)} className="h-8 text-xs" placeholder="Description" />
+                      <div className="grid grid-cols-2 gap-2">
+                        <div><label className="text-xs text-muted-foreground">Qty</label><Input type="number" value={item.quantity} onChange={e => updateItem(idx, "quantity", e.target.value)} className="h-8 text-xs" /></div>
+                        <div><label className="text-xs text-muted-foreground">Rate (₹)</label><Input type="number" value={item.rate} onChange={e => updateItem(idx, "rate", e.target.value)} className="h-8 text-xs" /></div>
+                        <div><label className="text-xs text-muted-foreground">Disc %</label><Input type="number" value={item.discount} onChange={e => updateItem(idx, "discount", e.target.value)} className="h-8 text-xs" /></div>
+                        <div><label className="text-xs text-muted-foreground">GST %</label><Input type="number" value={item.gst} onChange={e => updateItem(idx, "gst", e.target.value)} className="h-8 text-xs" /></div>
+                      </div>
+                      <div className="text-sm font-semibold text-primary">Total: ₹{(item.line_total || 0).toLocaleString("en-IN")}</div>
+                    </div>
+                  ))}
+                </div>
+                {/* Desktop: table layout */}
+                <div className="hidden md:block overflow-x-auto rounded-lg border border-border">
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="bg-secondary/50 border-b border-border">
@@ -372,11 +393,7 @@ export default function QuotationForm({ open, onOpenChange, quote, events = [], 
                           <td className="px-1 py-1"><Input type="number" value={item.discount} onChange={e => updateItem(idx, "discount", e.target.value)} className="h-8 text-xs w-14" /></td>
                           <td className="px-1 py-1"><Input type="number" value={item.gst} onChange={e => updateItem(idx, "gst", e.target.value)} className="h-8 text-xs w-14" /></td>
                           <td className="px-2 py-1 font-semibold text-primary whitespace-nowrap">₹{(item.line_total || 0).toLocaleString("en-IN")}</td>
-                          <td className="px-1 py-1">
-                            <button onClick={() => removeItem(idx)} className="text-destructive hover:text-destructive/80 p-1">
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </td>
+                          <td className="px-1 py-1"><button onClick={() => removeItem(idx)} className="text-destructive hover:text-destructive/80 p-1"><Trash2 className="h-3.5 w-3.5" /></button></td>
                         </tr>
                       ))}
                     </tbody>
