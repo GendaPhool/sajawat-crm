@@ -172,7 +172,8 @@ export default function Quotations() {
         </div>
       ) : (
         <div className="rounded-xl border border-border overflow-hidden">
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto">
+          <table className="w-full text-sm min-w-[600px]">
             <thead>
               <tr className="bg-secondary/50 border-b border-border">
                 <th className="text-left py-3 px-4 font-semibold text-xs text-muted-foreground uppercase tracking-wider">Quote #</th>
@@ -243,6 +244,7 @@ export default function Quotations() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 

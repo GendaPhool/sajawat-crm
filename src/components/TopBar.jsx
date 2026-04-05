@@ -14,14 +14,12 @@ export default function TopBar({ onMenuClick }) {
 
   return (
     <header className="flex h-16 items-center gap-4 border-b border-border bg-card px-4 md:px-6">
-      <Button
-        variant="ghost"
-        size="icon"
-        className="lg:hidden"
+      <button
+        className="lg:hidden flex items-center justify-center h-11 w-11 rounded-lg hover:bg-secondary transition-colors"
         onClick={onMenuClick}
       >
-        <Menu className="h-5 w-5" />
-      </Button>
+        <Menu className="h-6 w-6" />
+      </button>
 
       <div className="hidden md:flex flex-1 max-w-md">
         <GlobalSearch />

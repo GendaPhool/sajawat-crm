@@ -85,7 +85,7 @@ export default function QuotationView() {
       </div>
 
       {/* Quote document */}
-      <div ref={printRef} className="max-w-3xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden print:shadow-none print:rounded-none">
+      <div ref={printRef} className="max-w-3xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden print:shadow-none print:rounded-none" style={{overflowX:"auto"}}>
         {/* HEADER - compact left-aligned */}
         <div className="px-8 py-5 flex items-start gap-5" style={{background: "linear-gradient(135deg, #fff5f9 0%, #ffeef5 100%)", borderBottom: "1px solid #ffd6e8"}}>
           {logoUrl ? (

@@ -114,14 +114,14 @@ export default function CalendarPage() {
         </div>
       </div>
 
-      {view === "Month" && <MonthView currentDate={currentDate} getItemsForDay={getItemsForDay} navigate={navigate} onMeetingClick={setSelectedMeeting} />}
+      {view === "Month" && <MonthView currentDate={currentDate} getItemsForDay={getItemsForDay} navigate={navigate} onMeetingClick={setSelectedMeeting} onDayClick={(day) => { setCurrentDate(day); setView("Day"); }} />}
       {view === "Week" && <WeekView currentDate={currentDate} getItemsForDay={getItemsForDay} navigate={navigate} onMeetingClick={setSelectedMeeting} />}
       {view === "Day" && <DayView currentDate={currentDate} getItemsForDay={getItemsForDay} navigate={navigate} onMeetingClick={setSelectedMeeting} />}
     </div>
   );
 }
 
-function MonthView({ currentDate, getItemsForDay, navigate, onMeetingClick }) {
+function MonthView({ currentDate, getItemsForDay, navigate, onMeetingClick, onDayClick }) {
   const monthStart = startOfMonth(currentDate);
   const monthEnd = endOfMonth(currentDate);
   const days = eachDayOfInterval({ start: monthStart, end: monthEnd });
@@ -138,8 +138,8 @@ function MonthView({ currentDate, getItemsForDay, navigate, onMeetingClick }) {
           const items = getItemsForDay(day);
           const isToday = isSameDay(day, today);
           return (
-            <div key={day.toISOString()} className={`min-h-[100px] border-b border-r border-border p-1 ${isToday ? "bg-primary/5" : ""}`}>
-              <p className={`text-xs font-medium mb-1 w-6 h-6 flex items-center justify-center rounded-full ${isToday ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{format(day, "d")}</p>
+            <div key={day.toISOString()} className={`min-h-[80px] border-b border-r border-border p-1 ${isToday ? "bg-primary/5" : ""}`}>
+              <p onClick={() => onDayClick(day)} className={`text-xs font-medium mb-1 w-6 h-6 flex items-center justify-center rounded-full cursor-pointer hover:bg-primary/20 ${isToday ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{format(day, "d")}</p>
               <div className="space-y-0.5">
                 {items.slice(0, 3).map((item, i) => (
                 <div key={i} onClick={() => item._type === "meeting" ? onMeetingClick(item) : item.href && navigate(item.href)}

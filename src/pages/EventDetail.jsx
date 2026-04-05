@@ -118,7 +118,8 @@ export default function EventDetail() {
 
       {/* Tabs */}
       <Tabs defaultValue="todo" className="space-y-4">
-        <TabsList className="bg-secondary/50 flex-wrap">
+        <div className="overflow-x-auto pb-1">
+        <TabsList className="bg-secondary/50 flex w-max min-w-full">
           <TabsTrigger value="todo">To-Do & Timeline</TabsTrigger>
           <TabsTrigger value="functions">Functions</TabsTrigger>
           <TabsTrigger value="checklist">Checklist</TabsTrigger>
@@ -128,6 +129,7 @@ export default function EventDetail() {
           <TabsTrigger value="quotation">Quotation</TabsTrigger>
           <TabsTrigger value="files">Files</TabsTrigger>
         </TabsList>
+        </div>
         <TabsContent value="todo"><EventTodoTimeline eventId={id} event={event} /></TabsContent>
         <TabsContent value="functions"><EventFunctions eventId={id} /></TabsContent>
         <TabsContent value="checklist"><EventChecklist eventId={id} /></TabsContent>
