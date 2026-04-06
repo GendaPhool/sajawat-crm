@@ -1,6 +1,9 @@
 {
   "name": "Event",
   "type": "object",
+  "rls": {
+    "read": true
+  },
   "properties": {
     "event_name": {
       "type": "string",

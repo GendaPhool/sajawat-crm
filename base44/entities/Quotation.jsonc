@@ -1,6 +1,9 @@
 {
   "name": "Quotation",
   "type": "object",
+  "rls": {
+    "read": true
+  },
   "properties": {
     "event_id": {
       "type": "string",

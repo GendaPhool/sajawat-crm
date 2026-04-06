@@ -1,6 +1,9 @@
 {
   "name": "BrandSettings",
   "type": "object",
+  "rls": {
+    "read": true
+  },
   "properties": {
     "logo_url": {
       "type": "string",
