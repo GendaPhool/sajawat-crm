@@ -1,0 +1,47 @@
+{
+  "name": "QuotationTemplate",
+  "type": "object",
+  "properties": {
+    "template_name": {
+      "type": "string",
+      "title": "Template Name"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "category": {
+      "type": "string",
+      "title": "Category",
+      "enum": [
+        "Decor",
+        "Photography",
+        "Catering",
+        "Full Package",
+        "Venue",
+        "Custom"
+      ],
+      "default": "Custom"
+    },
+    "items_json": {
+      "type": "string",
+      "title": "Line Items (JSON)"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Default Notes"
+    },
+    "terms_conditions": {
+      "type": "string",
+      "title": "Terms & Conditions"
+    },
+    "gst_rate": {
+      "type": "number",
+      "title": "Default GST Rate (%)",
+      "default": 18
+    }
+  },
+  "required": [
+    "template_name"
+  ]
+}

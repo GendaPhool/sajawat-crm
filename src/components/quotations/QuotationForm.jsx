@@ -5,9 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, Trash2, Send, Mail, MessageCircle, Link2, Download } from "lucide-react";
+import { Plus, Trash2, Send, Mail, MessageCircle, Link2, Download, BookTemplate, Sparkles } from "lucide-react";
 import VoiceInput from "../VoiceInput";
 import { base44 } from "@/api/base44Client";
+import QuotationTemplateDialog from "./QuotationTemplateDialog";
 
 const DEFAULT_TC = `1. This quotation is valid for 15 days from the date of issue.
 2. 50% advance payment required to confirm booking.
@@ -43,6 +44,9 @@ export default function QuotationForm({ open, onOpenChange, quote, events = [], 
   const [showSendDialog, setShowSendDialog] = useState(false);
   const [savedQuoteId, setSavedQuoteId] = useState(null);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [showTemplates, setShowTemplates] = useState(false);
+  const [suggestions, setSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
 
   const [form, setForm] = useState({
     quote_number: "", valid_until: "", client_name: "", company_name: "", gst_number: "",
@@ -164,6 +168,42 @@ export default function QuotationForm({ open, onOpenChange, quote, events = [], 
 
   const filteredEvents = events.filter(e => e.event_name?.toLowerCase().includes(eventSearch.toLowerCase()));
 
+  // Auto-suggest: gather all unique particulars from past quotes matching current event type
+  const loadSuggestions = async () => {
+    const allQuotesList = allQuotes.length > 0 ? allQuotes : await base44.entities.Quotation.list("-created_date", 50);
+    const seen = new Map();
+    allQuotesList.forEach(q => {
+      try {
+        const parsed = JSON.parse(q.items_json || "[]");
+        parsed.forEach(item => {
+          if (item.particulars && !seen.has(item.particulars)) {
+            seen.set(item.particulars, { ...item, line_total: calcLineTotal(item) });
+          }
+        });
+      } catch {}
+    });
+    setSuggestions([...seen.values()]);
+    setShowSuggestions(true);
+  };
+
+  const applyTemplate = (template) => {
+    try {
+      const templateItems = JSON.parse(template.items_json || "[]");
+      setItems(templateItems.length ? templateItems : [{ ...EMPTY_ITEM }]);
+    } catch { setItems([{ ...EMPTY_ITEM }]); }
+    setForm(f => ({
+      ...f,
+      gst_rate: template.gst_rate ?? f.gst_rate,
+      notes: template.notes || f.notes,
+      terms_conditions: template.terms_conditions || f.terms_conditions,
+    }));
+  };
+
+  const addSuggestion = (item) => {
+    setItems(prev => [...prev, { ...item, line_total: calcLineTotal(item) }]);
+    setShowSuggestions(false);
+  };
+
   const buildSaveData = (status) => {
     const nextVersion = quote
       ? (quote.version || 1)
@@ -252,11 +292,39 @@ export default function QuotationForm({ open, onOpenChange, quote, events = [], 
           </DialogHeader>
 
           <div className="space-y-5">
-            {/* Mode toggle */}
-            <div className="flex items-center gap-2 p-1 bg-secondary rounded-lg w-fit">
-              <button onClick={() => setMode("manual")} className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${mode === "manual" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}>✏️ Manual Entry</button>
-              <button onClick={() => setMode("paste")} className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${mode === "paste" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}>📋 Table Paste</button>
+            {/* Mode toggle + Template/Suggest buttons */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-2 p-1 bg-secondary rounded-lg">
+                <button onClick={() => setMode("manual")} className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${mode === "manual" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}>✏️ Manual Entry</button>
+                <button onClick={() => setMode("paste")} className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${mode === "paste" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}>📋 Table Paste</button>
+              </div>
+              <Button type="button" size="sm" variant="outline" className="gap-1.5 text-xs" onClick={() => setShowTemplates(true)}>
+                <BookTemplate className="h-3.5 w-3.5" /> Templates
+              </Button>
+              {mode === "manual" && (
+                <Button type="button" size="sm" variant="outline" className="gap-1.5 text-xs" onClick={loadSuggestions}>
+                  <Sparkles className="h-3.5 w-3.5 text-amber-500" /> Auto Suggest
+                </Button>
+              )}
             </div>
+
+            {/* Suggestions panel */}
+            {showSuggestions && suggestions.length > 0 && (
+              <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-semibold text-amber-800">Suggested items from past quotations — click to add</p>
+                  <button className="text-xs text-muted-foreground hover:text-foreground" onClick={() => setShowSuggestions(false)}>✕</button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {suggestions.slice(0, 20).map((item, i) => (
+                    <button key={i} onClick={() => addSuggestion(item)}
+                      className="px-2.5 py-1 rounded-full bg-white border border-amber-200 text-xs hover:bg-amber-100 transition-colors">
+                      {item.particulars} {item.rate ? `· ₹${Number(item.rate).toLocaleString("en-IN")}` : ""}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Header fields */}
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -478,6 +546,9 @@ export default function QuotationForm({ open, onOpenChange, quote, events = [], 
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Templates Dialog */}
+      <QuotationTemplateDialog open={showTemplates} onOpenChange={setShowTemplates} onSelectTemplate={applyTemplate} />
 
       {/* Send Options Dialog */}
       <Dialog open={showSendDialog} onOpenChange={(v) => { setShowSendDialog(v); if (!v) onOpenChange(false); }}>
