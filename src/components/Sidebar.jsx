@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Users, CalendarDays, PartyPopper, Store, Receipt,
-  BarChart3, Calendar, X, Flower2, CheckSquare, FileText, UserCheck, Building2, ChevronLeft, ChevronRight
+  BarChart3, Calendar, X, Flower2, CheckSquare, FileText, UserCheck, Building2, ChevronLeft, ChevronRight, Settings
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +18,7 @@ const navItems = [
   { label: "Calendar", icon: Calendar, path: "/calendar" },
   { label: "To-Do", icon: CheckSquare, path: "/todo" },
   { label: "Quotations", icon: FileText, path: "/quotations" },
+  { label: "Settings", icon: Settings, path: "/settings" },
 ];
 
 export default function Sidebar({ open, onClose, collapsed, onToggleCollapse }) {

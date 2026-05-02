@@ -22,6 +22,7 @@ import Quotations from './pages/Quotations';
 import Customers from './pages/Customers';
 import Venues from './pages/Venues';
 import Landing from './pages/Landing';
+import Settings from './pages/Settings';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -65,6 +66,7 @@ const AuthenticatedApp = () => {
         <Route path="/customers" element={<Customers />} />
         <Route path="/venues" element={<Venues />} />
         <Route path="/landing" element={<Landing />} />
+        <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<PageNotFound />} />
       </Route>
     </Routes>
