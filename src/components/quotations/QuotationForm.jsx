@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Plus, Trash2, Send, Mail, MessageCircle, Link2, Download } from "lucide-react";
 import VoiceInput from "../VoiceInput";
+import { base44 } from "@/api/base44Client";
 
 const DEFAULT_TC = `1. This quotation is valid for 15 days from the date of issue.
 2. 50% advance payment required to confirm booking.
