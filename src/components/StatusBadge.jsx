@@ -4,6 +4,7 @@ const statusColors = {
   "New Lead": "bg-blue-100 text-blue-700",
   "Fresh": "bg-sky-100 text-sky-700",
   "Converted to Opportunity": "bg-purple-100 text-purple-700",
+  "Converted to Event": "bg-purple-100 text-purple-700",
   "Won": "bg-green-100 text-green-700",
   "Contacted": "bg-cyan-100 text-cyan-700",
   "Meeting Scheduled": "bg-purple-100 text-purple-700",
