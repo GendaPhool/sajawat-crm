@@ -455,6 +455,7 @@ export default function Leads() {
                     lead={selectedLead}
                     onClose={() => setSelectedLead(null)}
                     onEdit={(l) => { setEditingLead(l); setShowForm(true); }}
+                    onScheduleMeeting={(l) => { setMeetingLead(l); setShowMeeting(true); }}
                     onConvert={handleConvert}
                     onMarkLost={(l) => { setMarkingLost(l); setLossReason(""); }}
                     onRefresh={loadLeads}
@@ -471,6 +472,7 @@ export default function Leads() {
               lead={selectedLead}
               onClose={() => setSelectedLead(null)}
               onEdit={(l) => { setSelectedLead(null); setEditingLead(l); setShowForm(true); }}
+              onScheduleMeeting={(l) => { setMeetingLead(l); setShowMeeting(true); }}
               onConvert={handleConvert}
               onMarkLost={(l) => { setMarkingLost(l); setLossReason(""); }}
               onRefresh={loadLeads}

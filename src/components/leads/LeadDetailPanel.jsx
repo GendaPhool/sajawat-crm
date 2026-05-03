@@ -1,16 +1,14 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { X, Phone, Mail, MessageSquare, Calendar, ArrowRight, Clock, FileText } from "lucide-react";
+import { Phone, Mail, MessageSquare, Calendar, ArrowRight, Clock, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import StatusBadge from "../StatusBadge";
 import { format } from "date-fns";
 
-export default function LeadDetailPanel({ lead, open, onClose, onRefresh, onScheduleMeeting, onConvert, onMarkLost, users = [] }) {
+export default function LeadDetailPanel({ lead, onClose, onRefresh, onScheduleMeeting, onConvert, onMarkLost, onEdit, users = [] }) {
   const [meetings, setMeetings] = useState([]);
   const [callLogs, setCallLogs] = useState([]);
   const [showCallLog, setShowCallLog] = useState(false);
@@ -27,7 +25,7 @@ export default function LeadDetailPanel({ lead, open, onClose, onRefresh, onSche
       setMeetings(m);
       setCallLogs(c);
     });
-  }, [lead]);
+  }, [lead?.id]);
 
   const timeline = [
     ...meetings.map(m => ({ ...m, _type: "meeting", _date: new Date(m.meeting_date) })),
@@ -64,16 +62,22 @@ export default function LeadDetailPanel({ lead, open, onClose, onRefresh, onSche
   const contactOptions = [lead.client_name, ...(users.map(u => u.full_name))].filter(Boolean);
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="font-display flex items-center gap-2">
-            {lead.client_name}
-            <StatusBadge status={isConverted ? "Converted to Event" : lead.lead_status} />
-          </DialogTitle>
-        </DialogHeader>
+    <div className="flex flex-col h-full overflow-y-auto">
+      {/* Header */}
+      <div className="p-5 border-b border-border shrink-0">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold font-display">{lead.client_name}</h2>
+            <StatusBadge status={isConverted ? "Converted to Event" : lead.lead_status} className="mt-1" />
+          </div>
+          {onEdit && (
+            <Button size="sm" variant="outline" onClick={() => onEdit(lead)}>Edit</Button>
+          )}
+        </div>
+      </div>
 
-        {/* Info */}
+      <div className="flex-1 overflow-y-auto p-5 space-y-5">
+        {/* Info Grid */}
         <div className="grid grid-cols-2 gap-3 text-sm">
           {lead.phone && <div className="flex items-center gap-2 text-muted-foreground"><Phone className="h-3.5 w-3.5" />{lead.phone}</div>}
           {lead.email && <div className="flex items-center gap-2 text-muted-foreground"><Mail className="h-3.5 w-3.5" />{lead.email}</div>}
@@ -97,9 +101,11 @@ export default function LeadDetailPanel({ lead, open, onClose, onRefresh, onSche
               <ArrowRight className="h-3.5 w-3.5" /> Already converted to Event
             </div>
           )}
-          <Button size="sm" variant="outline" className="gap-1.5" onClick={() => onScheduleMeeting(lead)}>
-            <Calendar className="h-3.5 w-3.5" /> Schedule Meeting
-          </Button>
+          {onScheduleMeeting && (
+            <Button size="sm" variant="outline" className="gap-1.5" onClick={() => onScheduleMeeting(lead)}>
+              <Calendar className="h-3.5 w-3.5" /> Schedule Meeting
+            </Button>
+          )}
           <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setShowCallLog(!showCallLog)}>
             <FileText className="h-3.5 w-3.5" /> Log Call
           </Button>
@@ -215,7 +221,7 @@ export default function LeadDetailPanel({ lead, open, onClose, onRefresh, onSche
             </div>
           )}
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </div>
   );
 }
