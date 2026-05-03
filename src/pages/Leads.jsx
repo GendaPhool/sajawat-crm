@@ -12,6 +12,7 @@ import EmptyState from "../components/EmptyState";
 import LeadFormDialog from "../components/leads/LeadFormDialog";
 import MeetingFormDialog from "../components/meetings/MeetingFormDialog";
 import LostLeadAnalysis from "../components/leads/LostLeadAnalysis";
+import MobileFullPage from "../components/MobileFullPage";
 import { Users } from "lucide-react";
 import CurrencyDisplay from "../components/CurrencyDisplay";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -433,8 +434,8 @@ export default function Leads() {
             </div>
           ) : (
             <div className="flex-1 flex overflow-hidden">
-              {/* Lead list */}
-              <div className={`flex flex-col overflow-hidden transition-all duration-200 ${selectedLead ? "hidden lg:flex lg:w-80 xl:w-96" : "flex-1"}`}>
+              {/* Lead list — always visible */}
+              <div className={`flex flex-col overflow-hidden transition-all duration-200 ${selectedLead ? "md:w-80 lg:w-96 md:shrink-0" : "flex-1"} flex-1 md:flex-none`}>
                 <div className="flex-1 overflow-y-auto px-4 md:px-6 space-y-2 pb-4">
                   {filtered.map(lead => (
                     <LeadCard
@@ -447,20 +448,35 @@ export default function Leads() {
                 </div>
               </div>
 
-              {/* Detail pane */}
+              {/* Detail pane — desktop only (side by side) */}
               {selectedLead && (
-                <LeadDetailPane
-                  lead={selectedLead}
-                  onClose={() => setSelectedLead(null)}
-                  onEdit={(l) => { setEditingLead(l); setShowForm(true); }}
-                  onConvert={handleConvert}
-                  onMarkLost={(l) => { setMarkingLost(l); setLossReason(""); }}
-                  onRefresh={loadLeads}
-                  users={users}
-                />
+                <div className="hidden md:flex flex-1 overflow-hidden">
+                  <LeadDetailPane
+                    lead={selectedLead}
+                    onClose={() => setSelectedLead(null)}
+                    onEdit={(l) => { setEditingLead(l); setShowForm(true); }}
+                    onConvert={handleConvert}
+                    onMarkLost={(l) => { setMarkingLost(l); setLossReason(""); }}
+                    onRefresh={loadLeads}
+                    users={users}
+                  />
+                </div>
               )}
             </div>
           )}
+
+          {/* Mobile full-page detail */}
+          <MobileFullPage open={!!selectedLead} onClose={() => setSelectedLead(null)}>
+            <LeadDetailPane
+              lead={selectedLead}
+              onClose={() => setSelectedLead(null)}
+              onEdit={(l) => { setSelectedLead(null); setEditingLead(l); setShowForm(true); }}
+              onConvert={handleConvert}
+              onMarkLost={(l) => { setMarkingLost(l); setLossReason(""); }}
+              onRefresh={loadLeads}
+              users={users}
+            />
+          </MobileFullPage>
         </TabsContent>
 
         <TabsContent value="lost" className="flex-1 overflow-y-auto px-4 md:px-6 pb-6">

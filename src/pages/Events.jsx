@@ -7,6 +7,7 @@ import EmptyState from "../components/EmptyState";
 import EventFormDialog from "../components/events/EventFormDialog";
 import EventCard from "../components/events/EventCard";
 import EventDetailPane from "../components/events/EventDetailPane";
+import MobileFullPage from "../components/MobileFullPage";
 
 const ALL_STATUSES = ["Planning", "Confirmed", "In Execution", "Completed", "Lost"];
 
@@ -105,7 +106,7 @@ export default function Events() {
             ))}
           </div>
 
-          {/* Detail pane */}
+          {/* Detail pane - desktop only */}
           {selectedEvent && (
             <div className="hidden md:flex flex-1 rounded-xl border border-border bg-card overflow-hidden min-h-[500px]">
               <EventDetailPane event={selectedEvent} onEdit={handleEdit} />
@@ -114,13 +115,10 @@ export default function Events() {
         </div>
       )}
 
-      {/* Mobile detail sheet */}
-      {selectedEvent && (
-        <div className="md:hidden fixed inset-x-0 bottom-0 z-40 bg-card border-t border-border rounded-t-2xl shadow-2xl max-h-[70vh] overflow-y-auto">
-          <div className="w-10 h-1 bg-border rounded-full mx-auto mt-3 mb-1" />
-          <EventDetailPane event={selectedEvent} onEdit={handleEdit} />
-        </div>
-      )}
+      {/* Mobile full-page detail */}
+      <MobileFullPage open={!!selectedEvent} onClose={() => setSelectedEvent(null)}>
+        <EventDetailPane event={selectedEvent} onEdit={(ev) => { setSelectedEvent(null); handleEdit(ev); }} />
+      </MobileFullPage>
 
       <EventFormDialog open={showForm} onOpenChange={setShowForm} event={editingEvent} onSave={handleSave} users={users} />
     </div>
