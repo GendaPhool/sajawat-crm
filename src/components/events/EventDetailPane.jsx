@@ -1,8 +1,19 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ExternalLink, Edit2, Calendar, MapPin, Users, DollarSign } from "lucide-react";
+import { ExternalLink, Edit2, Calendar, MapPin, Users, IndianRupee } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import StatusBadge from "../StatusBadge";
 import CurrencyDisplay from "../CurrencyDisplay";
+import EventFunctions from "./EventFunctions";
+import EventChecklist from "./EventChecklist";
+import EventCallLogs from "./EventCallLogs";
+import EventFiles from "./EventFiles";
+import EventExpenses from "./EventExpenses";
+import EventFinanceSummary from "./EventFinanceSummary";
+import EventTodoTimeline from "./EventTodoTimeline";
+import ClientPayment from "./ClientPayment";
+import EventQuotation from "./EventQuotation";
 import { format } from "date-fns";
 
 export default function EventDetailPane({ event, onEdit }) {
@@ -18,87 +29,90 @@ export default function EventDetailPane({ event, onEdit }) {
   return (
     <div className="flex flex-col h-full overflow-y-auto">
       {/* Header */}
-      <div className="p-5 border-b border-border">
+      <div className="p-5 border-b border-border shrink-0">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold font-display">{event.event_name}</h2>
             <p className="text-sm text-muted-foreground">{event.client_name}</p>
             {event.client_phone && <p className="text-xs text-muted-foreground">{event.client_phone}</p>}
           </div>
-          <div className="flex flex-col items-end gap-2">
+          <div className="flex flex-col items-end gap-2 shrink-0">
             <StatusBadge status={event.event_status} />
-            <Button size="sm" variant="outline" className="gap-1.5" onClick={() => onEdit(event)}>
-              <Edit2 className="h-3.5 w-3.5" /> Edit
-            </Button>
+            <div className="flex gap-1.5">
+              <Button size="sm" variant="outline" className="gap-1.5" onClick={() => onEdit(event)}>
+                <Edit2 className="h-3.5 w-3.5" /> Edit
+              </Button>
+              <Link to={`/events/${event.id}`}>
+                <Button size="sm" variant="ghost" className="gap-1.5">
+                  <ExternalLink className="h-3.5 w-3.5" /> Full View
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Details */}
-      <div className="p-5 space-y-4 flex-1">
-        <div className="grid grid-cols-2 gap-3">
-          <InfoBlock label="Start Date" value={format(new Date(event.start_date), "MMM d, yyyy")} />
-          {event.end_date && <InfoBlock label="End Date" value={format(new Date(event.end_date), "MMM d, yyyy")} />}
-          {event.guest_count && <InfoBlock label="Guests" value={event.guest_count} />}
-          {event.event_manager && <InfoBlock label="Manager" value={event.event_manager} />}
+      {/* Quick Info Grid */}
+      <div className="p-4 grid grid-cols-2 lg:grid-cols-4 gap-3 border-b border-border shrink-0">
+        <div className="rounded-lg bg-secondary/30 p-3">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1">
+            <Calendar className="h-3 w-3" /> Dates
+          </div>
+          <p className="text-sm font-medium">
+            {format(new Date(event.start_date), "MMM d")}
+            {event.end_date ? ` – ${format(new Date(event.end_date), "MMM d, yy")}` : ""}
+          </p>
         </div>
-
-        {event.venue && (
-          <div>
-            <p className="text-xs text-muted-foreground mb-1">Venue</p>
-            <p className="text-sm font-medium flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
-              {event.venue}
-              <a href={`https://maps.google.com/?q=${encodeURIComponent(event.venue + " " + (event.event_location || ""))}`} target="_blank" rel="noreferrer" className="text-primary ml-1">
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            </p>
+        <div className="rounded-lg bg-secondary/30 p-3">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1">
+            <MapPin className="h-3 w-3" /> Venue
           </div>
-        )}
-
-        <div className="rounded-lg bg-secondary/30 p-3 grid grid-cols-2 gap-3">
-          <div>
-            <p className="text-xs text-muted-foreground">Event Value</p>
-            <p className="font-bold text-primary text-sm"><CurrencyDisplay amount={event.total_event_value} /></p>
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Received</p>
-            <p className="font-semibold text-green-600 text-sm"><CurrencyDisplay amount={event.amount_received} /></p>
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Payment Status</p>
-            <StatusBadge status={event.payment_status || "Deposit Pending"} />
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Financial</p>
-            <StatusBadge status={event.financial_status || "Collection Pending"} />
-          </div>
+          <p className="text-sm font-medium truncate">{event.venue || "TBD"}</p>
         </div>
-
-        {event.notes && (
-          <div>
-            <p className="text-xs text-muted-foreground mb-1">Notes</p>
-            <p className="text-sm bg-amber-50 border border-amber-100 rounded-lg p-3">{event.notes}</p>
+        <div className="rounded-lg bg-secondary/30 p-3">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1">
+            <Users className="h-3 w-3" /> Guests
           </div>
-        )}
-
-        <div className="pt-2">
-          <Link to={`/events/${event.id}`}>
-            <Button className="w-full gap-2">
-              Open Full Event <ExternalLink className="h-3.5 w-3.5" />
-            </Button>
-          </Link>
+          <p className="text-sm font-medium">{event.guest_count || "TBD"}</p>
+        </div>
+        <div className="rounded-lg bg-secondary/30 p-3">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1">
+            <IndianRupee className="h-3 w-3" /> Value
+          </div>
+          <p className="text-sm font-bold text-primary"><CurrencyDisplay amount={event.total_event_value} /></p>
         </div>
       </div>
-    </div>
-  );
-}
 
-function InfoBlock({ label, value }) {
-  return (
-    <div>
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-sm font-medium">{value}</p>
+      {/* Finance Summary */}
+      <div className="px-4 pt-4 shrink-0">
+        <EventFinanceSummary event={event} eventId={event.id} />
+      </div>
+
+      {/* Tabs */}
+      <div className="flex-1 px-4 pb-4 pt-2 min-h-0">
+        <Tabs defaultValue="todo" className="space-y-3">
+          <div className="overflow-x-auto pb-1">
+            <TabsList className="bg-secondary/50 flex w-max min-w-full text-xs">
+              <TabsTrigger value="todo" className="text-xs">To-Do</TabsTrigger>
+              <TabsTrigger value="functions" className="text-xs">Functions</TabsTrigger>
+              <TabsTrigger value="checklist" className="text-xs">Checklist</TabsTrigger>
+              <TabsTrigger value="expenses" className="text-xs">Expenses</TabsTrigger>
+              <TabsTrigger value="payments" className="text-xs">Payments</TabsTrigger>
+              <TabsTrigger value="calls" className="text-xs">Calls</TabsTrigger>
+              <TabsTrigger value="quotation" className="text-xs">Quotation</TabsTrigger>
+              <TabsTrigger value="files" className="text-xs">Files</TabsTrigger>
+            </TabsList>
+          </div>
+          <TabsContent value="todo"><EventTodoTimeline eventId={event.id} event={event} /></TabsContent>
+          <TabsContent value="functions"><EventFunctions eventId={event.id} /></TabsContent>
+          <TabsContent value="checklist"><EventChecklist eventId={event.id} /></TabsContent>
+          <TabsContent value="expenses"><EventExpenses eventId={event.id} /></TabsContent>
+          <TabsContent value="payments"><ClientPayment event={event} onEventUpdate={() => {}} /></TabsContent>
+          <TabsContent value="calls"><EventCallLogs eventId={event.id} /></TabsContent>
+          <TabsContent value="quotation"><EventQuotation event={event} /></TabsContent>
+          <TabsContent value="files"><EventFiles eventId={event.id} /></TabsContent>
+        </Tabs>
+      </div>
     </div>
   );
 }
