@@ -1,27 +1,35 @@
 import { X } from "lucide-react";
+import { createPortal } from "react-dom";
 
 /**
- * On mobile: renders as a full-screen overlay page with a close button.
- * On desktop: renders nothing (children are handled by the parent layout).
+ * On mobile: renders as a full-screen overlay using a Portal (appended to document.body).
+ * This ensures it is never clipped by any parent overflow or stacking context.
+ * On desktop (md+): renders nothing — children are shown in the parent side-by-side layout.
  */
 export default function MobileFullPage({ open, onClose, children }) {
   if (!open) return null;
 
-  return (
-    <div className="md:hidden fixed inset-0 z-50 bg-background overflow-y-auto">
-      <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-3 bg-background border-b border-border">
+  return createPortal(
+    <div
+      className="md:hidden fixed inset-0 bg-background overflow-y-auto"
+      style={{ zIndex: 9999 }}
+    >
+      {/* Sticky close bar */}
+      <div className="sticky top-0 flex items-center justify-between px-4 py-3 bg-background border-b border-border" style={{ zIndex: 10000 }}>
+        <span className="font-medium text-sm text-foreground">Details</span>
         <button
           type="button"
           onClick={onClose}
-          className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          className="flex items-center justify-center h-9 w-9 rounded-full bg-secondary hover:bg-secondary/80 text-foreground transition-colors"
+          aria-label="Close"
         >
           <X className="h-5 w-5" />
-          <span>Close</span>
         </button>
       </div>
-      <div className="p-0">
-        {children}
-      </div>
-    </div>
+
+      {/* Content */}
+      <div>{children}</div>
+    </div>,
+    document.body
   );
 }
