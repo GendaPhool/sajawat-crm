@@ -141,9 +141,6 @@ function LeadDetailPane({ lead, onClose, onEdit, onConvert, onMarkLost, onRefres
         </div>
         <div className="flex items-center gap-1 shrink-0">
           <Button size="sm" variant="ghost" onClick={() => onEdit(lead)}>Edit</Button>
-          <button onClick={onClose} className="h-8 w-8 flex items-center justify-center rounded-lg hover:bg-secondary text-muted-foreground lg:hidden">
-            <X className="h-4 w-4" />
-          </button>
         </div>
       </div>
 
