@@ -11,6 +11,7 @@ export default function MobileFullPage({ open, onClose, children }) {
     <div className="md:hidden fixed inset-0 z-50 bg-background overflow-y-auto">
       <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-3 bg-background border-b border-border">
         <button
+          type="button"
           onClick={onClose}
           className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
         >

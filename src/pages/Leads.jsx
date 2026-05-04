@@ -466,19 +466,6 @@ export default function Leads() {
             </div>
           )}
 
-          {/* Mobile full-page detail */}
-          <MobileFullPage open={!!selectedLead} onClose={() => setSelectedLead(null)}>
-            <LeadDetailPane
-              lead={selectedLead}
-              onClose={() => setSelectedLead(null)}
-              onEdit={(l) => { setSelectedLead(null); setEditingLead(l); setShowForm(true); }}
-              onScheduleMeeting={(l) => { setMeetingLead(l); setShowMeeting(true); }}
-              onConvert={handleConvert}
-              onMarkLost={(l) => { setMarkingLost(l); setLossReason(""); }}
-              onRefresh={loadLeads}
-              users={users}
-            />
-          </MobileFullPage>
         </TabsContent>
 
         <TabsContent value="lost" className="flex-1 overflow-y-auto px-4 md:px-6 pb-6">
@@ -504,6 +491,20 @@ export default function Leads() {
           </select>
         </div>
       </ConfirmDialog>
+
+      {/* Mobile full-page detail — outside Tabs to avoid overflow-hidden clipping */}
+      <MobileFullPage open={!!selectedLead} onClose={() => setSelectedLead(null)}>
+        <LeadDetailPane
+          lead={selectedLead}
+          onClose={() => setSelectedLead(null)}
+          onEdit={(l) => { setSelectedLead(null); setEditingLead(l); setShowForm(true); }}
+          onScheduleMeeting={(l) => { setMeetingLead(l); setShowMeeting(true); }}
+          onConvert={handleConvert}
+          onMarkLost={(l) => { setMarkingLost(l); setLossReason(""); }}
+          onRefresh={loadLeads}
+          users={users}
+        />
+      </MobileFullPage>
 
       <LeadFormDialog open={showForm} onOpenChange={setShowForm} lead={editingLead} onSave={handleSave} users={users} />
       <MeetingFormDialog

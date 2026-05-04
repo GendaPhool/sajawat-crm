@@ -115,12 +115,12 @@ export default function Events() {
         </div>
       )}
 
-      {/* Mobile full-page detail */}
+      <EventFormDialog open={showForm} onOpenChange={setShowForm} event={editingEvent} onSave={handleSave} users={users} />
+
+      {/* Mobile full-page detail — rendered last to avoid overflow clipping */}
       <MobileFullPage open={!!selectedEvent} onClose={() => setSelectedEvent(null)}>
         <EventDetailPane event={selectedEvent} onEdit={(ev) => { setSelectedEvent(null); handleEdit(ev); }} />
       </MobileFullPage>
-
-      <EventFormDialog open={showForm} onOpenChange={setShowForm} event={editingEvent} onSave={handleSave} users={users} />
     </div>
   );
 }
