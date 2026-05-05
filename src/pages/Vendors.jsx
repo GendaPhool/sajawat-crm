@@ -4,11 +4,10 @@ import { Link } from "react-router-dom";
 import { Plus, Store, Search, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import EmptyState from "../components/EmptyState";
 import VendorFormDialog from "../components/vendors/VendorFormDialog";
 
-const categories = ["All", "Decor", "Venue", "Catering", "Photography", "Videography", "Travel", "Artists", "Logistics", "Florist", "Lighting", "Sound", "Makeup", "Other"];
+const CATEGORY_LIST = ["Decor", "Venue", "Catering", "Photography", "Videography", "Travel", "Artists", "Logistics", "Florist", "Lighting", "Sound", "Makeup", "Other"];
 
 export default function Vendors() {
   const [vendors, setVendors] = useState([]);
@@ -23,8 +22,9 @@ export default function Vendors() {
     setVendors(data);
     setLoading(false);
   };
-
   useEffect(() => { loadVendors(); }, []);
+
+  const countFor = (cat) => cat === "All" ? vendors.length : vendors.filter(v => v.category === cat).length;
 
   const filtered = vendors.filter(v => {
     const matchSearch = !search || v.vendor_name?.toLowerCase().includes(search.toLowerCase()) || v.city?.toLowerCase().includes(search.toLowerCase());
@@ -43,18 +43,7 @@ export default function Vendors() {
     loadVendors();
   };
 
-  const handleDelete = async (id) => {
-    await base44.entities.Vendor.delete(id);
-    loadVendors();
-  };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-      </div>
-    );
-  }
+  if (loading) return <div className="flex items-center justify-center h-64"><div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" /></div>;
 
   return (
     <div className="space-y-6">
@@ -68,17 +57,22 @@ export default function Vendors() {
         </Button>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search vendors..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
-        </div>
-        <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-          <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {categories.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-          </SelectContent>
-        </Select>
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input placeholder="Search vendors..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
+      </div>
+
+      {/* Category filter pills with counts */}
+      <div className="flex flex-wrap gap-2">
+        {["All", ...CATEGORY_LIST].map(cat => (
+          <button
+            key={cat}
+            onClick={() => setCategoryFilter(cat)}
+            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${categoryFilter === cat ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:bg-secondary"}`}
+          >
+            {cat} <span className="ml-1 opacity-70">({countFor(cat)})</span>
+          </button>
+        ))}
       </div>
 
       {filtered.length === 0 ? (

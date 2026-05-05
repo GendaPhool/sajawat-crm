@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { Plus, Search, MapPin, Phone, Mail, Users, Building2, ExternalLink, Edit2, Trash2, Instagram, Globe, Upload, ChevronDown } from "lucide-react";
+import { Plus, Search, MapPin, Phone, Mail, Users, Building2, ExternalLink, Edit2, Trash2, Instagram, Globe, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import MobileFullPage from "../components/MobileFullPage";
 
 const RELATIONSHIP_COLOR = {
   "Partner Venue": "bg-green-100 text-green-700",
@@ -15,21 +16,143 @@ const RELATIONSHIP_COLOR = {
   "Neutral": "bg-gray-100 text-gray-600",
   "Bad Terms": "bg-red-100 text-red-700",
 };
-
 const PROPERTY_CATEGORIES = ["5 Star Hotel/Resort", "Heritage/Fort", "3 Star Hotel/Resort", "Lawn/Party Plot", "Other"];
 const EVENT_TYPES = ["Wedding", "Destination Wedding", "Engagement", "Reception", "Corporate Event", "Birthday", "Anniversary", "Other"];
 
 const defaultVenue = {
   venue_name: "", city: "", address: "", contact_person: "", phone: "", email: "",
-  instagram: "", website: "",
-  guest_capacity: "", room_count: "", per_day_rate: "",
-  venue_type: "Both", property_category: "",
-  event_types_supported: [], relationship: "Neutral",
+  instagram: "", website: "", guest_capacity: "", room_count: "", per_day_rate: "",
+  venue_type: "Both", property_category: "", event_types_supported: [], relationship: "Neutral",
   commission_structure: "", price_range: "Mid-Range",
   outside_catering_allowed: false, late_night_music_allowed: false,
   swimming_pool: false, beach_front: false, private_beach_access: false,
   licenses_required: "", rate_quotation_url: "", notes: ""
 };
+
+function VenueCard({ venue, selected, onClick }) {
+  const BoolBadge = ({ val, label }) => val ? (
+    <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full border border-green-100">{label}</span>
+  ) : null;
+  return (
+    <div
+      onClick={onClick}
+      className={`rounded-xl border p-4 cursor-pointer transition-all hover:shadow-md ${selected ? "border-primary bg-primary/5 shadow-md" : "border-border bg-card hover:border-primary/30"}`}
+    >
+      <div className="flex items-start justify-between gap-2 mb-2">
+        <div className="flex-1 min-w-0">
+          <h3 className="font-semibold text-sm truncate">{venue.venue_name}</h3>
+          <div className="flex items-center gap-1 text-xs text-muted-foreground mt-0.5">
+            <MapPin className="h-3 w-3 shrink-0" />
+            <span>{venue.city}</span>
+            {venue.property_category && <span className="ml-1 bg-purple-50 text-purple-700 px-1.5 py-0.5 rounded text-xs">{venue.property_category}</span>}
+          </div>
+        </div>
+        <span className={`text-xs px-2 py-0.5 rounded-full font-medium shrink-0 ${RELATIONSHIP_COLOR[venue.relationship] || "bg-gray-100 text-gray-600"}`}>
+          {venue.relationship}
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-1.5 text-xs text-muted-foreground mb-2">
+        {venue.guest_capacity && <span className="flex items-center gap-1 bg-secondary rounded-full px-2 py-0.5"><Users className="h-3 w-3" />{venue.guest_capacity.toLocaleString("en-IN")}</span>}
+        {venue.per_day_rate && <span className="bg-amber-50 text-amber-700 border border-amber-100 rounded-full px-2 py-0.5 font-medium">₹{Number(venue.per_day_rate).toLocaleString("en-IN")}/day</span>}
+        {venue.venue_type && <span className="bg-secondary rounded-full px-2 py-0.5">{venue.venue_type}</span>}
+      </div>
+      <div className="flex flex-wrap gap-1">
+        <BoolBadge val={venue.outside_catering_allowed} label="Catering ✓" />
+        <BoolBadge val={venue.late_night_music_allowed} label="Late Music ✓" />
+        <BoolBadge val={venue.swimming_pool} label="Pool ✓" />
+        <BoolBadge val={venue.beach_front} label="Beach ✓" />
+      </div>
+    </div>
+  );
+}
+
+function VenueDetailPane({ venue, onEdit, onDelete }) {
+  if (!venue) return null;
+  const BoolBadge = ({ val, label }) => val ? (
+    <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full border border-green-100">{label}</span>
+  ) : null;
+  return (
+    <div className="flex flex-col h-full">
+      <div className="sticky top-0 flex items-center justify-between px-5 py-4 border-b border-border bg-card shrink-0">
+        <div className="flex-1 min-w-0">
+          <h2 className="font-semibold text-base truncate">{venue.venue_name}</h2>
+          <p className="text-xs text-muted-foreground">{venue.city}{venue.property_category ? ` · ${venue.property_category}` : ""}</p>
+        </div>
+        <div className="flex items-center gap-1">
+          <Button size="sm" variant="ghost" onClick={() => onEdit(venue)}>Edit</Button>
+          <Button size="sm" variant="ghost" className="text-destructive" onClick={() => onDelete(venue.id)}>Delete</Button>
+        </div>
+      </div>
+      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+        <div className="flex flex-wrap gap-1.5">
+          {venue.guest_capacity && <span className="flex items-center gap-1 bg-secondary rounded-full px-2 py-0.5 text-xs"><Users className="h-3 w-3" />{venue.guest_capacity.toLocaleString("en-IN")} guests</span>}
+          {venue.per_day_rate && <span className="bg-amber-50 text-amber-700 border border-amber-100 rounded-full px-2 py-0.5 text-xs font-medium">₹{Number(venue.per_day_rate).toLocaleString("en-IN")}/day</span>}
+          {venue.venue_type && <span className="bg-secondary rounded-full px-2 py-0.5 text-xs">{venue.venue_type}</span>}
+          {venue.price_range && <span className="bg-secondary rounded-full px-2 py-0.5 text-xs">{venue.price_range}</span>}
+          <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${RELATIONSHIP_COLOR[venue.relationship] || "bg-gray-100 text-gray-600"}`}>{venue.relationship}</span>
+        </div>
+
+        {venue.contact_person && (
+          <div className="rounded-lg bg-secondary/30 p-3 text-sm space-y-1.5">
+            <p className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">Contact</p>
+            <p className="font-medium">{venue.contact_person}</p>
+            <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+              {venue.phone && <a href={`tel:${venue.phone}`} className="flex items-center gap-1 hover:text-foreground"><Phone className="h-3 w-3" />{venue.phone}</a>}
+              {venue.email && <a href={`mailto:${venue.email}`} className="flex items-center gap-1 hover:text-foreground"><Mail className="h-3 w-3" />{venue.email}</a>}
+              {venue.instagram && <a href={venue.instagram.startsWith("http") ? venue.instagram : `https://instagram.com/${venue.instagram.replace("@","")}`} target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:text-foreground"><Instagram className="h-3 w-3" />{venue.instagram}</a>}
+              {venue.website && <a href={venue.website} target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:text-foreground"><Globe className="h-3 w-3" />Website</a>}
+            </div>
+          </div>
+        )}
+
+        {(venue.outside_catering_allowed || venue.late_night_music_allowed || venue.swimming_pool || venue.beach_front || venue.private_beach_access) && (
+          <div>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Facilities</p>
+            <div className="flex flex-wrap gap-1.5">
+              <BoolBadge val={venue.outside_catering_allowed} label="Outside Catering ✓" />
+              <BoolBadge val={venue.late_night_music_allowed} label="Late Night Music ✓" />
+              <BoolBadge val={venue.swimming_pool} label="Swimming Pool ✓" />
+              <BoolBadge val={venue.beach_front} label="Beachfront ✓" />
+              <BoolBadge val={venue.private_beach_access} label="Private Beach ✓" />
+            </div>
+          </div>
+        )}
+
+        {venue.event_types_supported?.length > 0 && (
+          <div>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Event Types</p>
+            <div className="flex flex-wrap gap-1">{venue.event_types_supported.map(t => <span key={t} className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">{t}</span>)}</div>
+          </div>
+        )}
+
+        {venue.commission_structure && (
+          <div className="text-sm"><p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Commission</p><p>{venue.commission_structure}</p></div>
+        )}
+        {venue.licenses_required && (
+          <div className="text-sm"><p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Licenses Required</p><p>{venue.licenses_required}</p></div>
+        )}
+        {venue.notes && (
+          <div className="rounded-lg bg-secondary/30 p-3 text-sm">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Notes</p>
+            <p>{venue.notes}</p>
+          </div>
+        )}
+
+        <div className="flex gap-3">
+          {venue.address && (
+            <a href={`https://maps.google.com/?q=${encodeURIComponent(venue.venue_name + " " + venue.address + " " + venue.city)}`} target="_blank" rel="noreferrer"
+              className="flex items-center gap-1.5 text-xs text-primary hover:underline">
+              <ExternalLink className="h-3 w-3" /> View on Maps
+            </a>
+          )}
+          {venue.rate_quotation_url && (
+            <a href={venue.rate_quotation_url} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-xs text-blue-600 hover:underline">📄 Rate Quotation</a>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Venues() {
   const [venues, setVenues] = useState([]);
@@ -46,13 +169,13 @@ export default function Venues() {
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [selectedVenue, setSelectedVenue] = useState(null);
 
   const load = async () => {
     const data = await base44.entities.Venue.list("-created_date", 200);
     setVenues(data);
     setLoading(false);
   };
-
   useEffect(() => { load(); }, []);
 
   const openNew = () => { setEditingVenue(null); setForm(defaultVenue); setShowForm(true); };
@@ -84,6 +207,7 @@ export default function Venues() {
   const handleDelete = async (id) => {
     await base44.entities.Venue.delete(id);
     setDeletingId(null);
+    if (selectedVenue?.id === id) setSelectedVenue(null);
     load();
   };
 
@@ -120,26 +244,23 @@ export default function Venues() {
   if (sortBy === "price_desc") filtered = [...filtered].sort((a, b) => (b.per_day_rate || 0) - (a.per_day_rate || 0));
   if (sortBy === "price_asc") filtered = [...filtered].sort((a, b) => (a.per_day_rate || 0) - (b.per_day_rate || 0));
 
-  const BoolBadge = ({ val, label }) => val ? (
-    <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full border border-green-100">{label}</span>
-  ) : null;
-
   if (loading) return <div className="flex items-center justify-center h-64"><div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" /></div>;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="flex flex-col h-full gap-4">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shrink-0">
         <div>
           <h1 className="text-2xl font-bold tracking-tight font-display">Venues</h1>
           <p className="text-sm text-muted-foreground mt-1">{venues.length} venues · manage relationships & capacity</p>
         </div>
-        <Button onClick={openNew} className="gap-2">
+        <Button onClick={openNew} className="gap-2 self-start sm:self-auto">
           <Plus className="h-4 w-4" /> Add Venue
         </Button>
       </div>
 
       {/* Filters */}
-      <div className="space-y-2">
+      <div className="space-y-2 shrink-0">
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -177,7 +298,7 @@ export default function Venues() {
         </div>
       </div>
 
-      {/* Grid */}
+      {/* Side-by-side layout */}
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-12 text-center">
           <Building2 className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
@@ -185,78 +306,32 @@ export default function Venues() {
           <Button className="mt-4" onClick={openNew}>Add First Venue</Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filtered.map(v => (
-            <div key={v.id} className="rounded-xl border border-border bg-card p-5 space-y-3 hover:shadow-md transition-shadow">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-base truncate">{v.venue_name}</h3>
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground mt-0.5">
-                    <MapPin className="h-3 w-3" />
-                    <span>{v.city}</span>
-                    {v.property_category && <span className="ml-1 bg-purple-50 text-purple-700 px-1.5 py-0.5 rounded text-xs">{v.property_category}</span>}
-                  </div>
-                </div>
-                <span className={`text-xs px-2 py-0.5 rounded-full font-medium shrink-0 ${RELATIONSHIP_COLOR[v.relationship] || "bg-gray-100 text-gray-600"}`}>
-                  {v.relationship}
-                </span>
-              </div>
+        <div className="flex gap-4 flex-1 min-h-0">
+          {/* Card list */}
+          <div className={`flex flex-col gap-2 overflow-y-auto transition-all duration-300 ${selectedVenue ? "w-full md:w-80 lg:w-96 shrink-0" : "w-full"}`}>
+            {filtered.map(v => (
+              <VenueCard
+                key={v.id}
+                venue={v}
+                selected={selectedVenue?.id === v.id}
+                onClick={() => setSelectedVenue(prev => prev?.id === v.id ? null : v)}
+              />
+            ))}
+          </div>
 
-              <div className="flex flex-wrap gap-1.5 text-xs text-muted-foreground">
-                {v.guest_capacity && (
-                  <span className="flex items-center gap-1 bg-secondary rounded-full px-2 py-0.5">
-                    <Users className="h-3 w-3" /> {v.guest_capacity.toLocaleString("en-IN")} guests
-                  </span>
-                )}
-                {v.per_day_rate && (
-                  <span className="bg-amber-50 text-amber-700 border border-amber-100 rounded-full px-2 py-0.5 font-medium">
-                    ₹{Number(v.per_day_rate).toLocaleString("en-IN")}/day
-                  </span>
-                )}
-                {v.venue_type && <span className="bg-secondary rounded-full px-2 py-0.5">{v.venue_type}</span>}
-              </div>
-
-              <div className="flex flex-wrap gap-1">
-                <BoolBadge val={v.outside_catering_allowed} label="Outside Catering ✓" />
-                <BoolBadge val={v.late_night_music_allowed} label="Late Night Music ✓" />
-                <BoolBadge val={v.swimming_pool} label="Pool ✓" />
-                <BoolBadge val={v.beach_front} label="Beachfront ✓" />
-                <BoolBadge val={v.private_beach_access} label="Private Beach ✓" />
-              </div>
-
-              {v.contact_person && (
-                <div className="text-xs space-y-1">
-                  <p className="font-medium">{v.contact_person}</p>
-                  <div className="flex gap-3 text-muted-foreground flex-wrap">
-                    {v.phone && <a href={`tel:${v.phone}`} className="flex items-center gap-1 hover:text-foreground"><Phone className="h-3 w-3" />{v.phone}</a>}
-                    {v.email && <a href={`mailto:${v.email}`} className="flex items-center gap-1 hover:text-foreground"><Mail className="h-3 w-3" />{v.email}</a>}
-                    {v.instagram && <a href={v.instagram.startsWith("http") ? v.instagram : `https://instagram.com/${v.instagram.replace("@","")}`} target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:text-foreground"><Instagram className="h-3 w-3" />{v.instagram}</a>}
-                    {v.website && <a href={v.website} target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:text-foreground"><Globe className="h-3 w-3" />Website</a>}
-                  </div>
-                </div>
-              )}
-
-              {v.address && (
-                <a href={`https://maps.google.com/?q=${encodeURIComponent(v.venue_name + " " + v.address + " " + v.city)}`} target="_blank" rel="noreferrer"
-                  className="flex items-center gap-1.5 text-xs text-primary hover:underline">
-                  <ExternalLink className="h-3 w-3" /> View on Google Maps
-                </a>
-              )}
-
-              {v.rate_quotation_url && (
-                <a href={v.rate_quotation_url} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-xs text-blue-600 hover:underline">
-                  📄 Rate Quotation
-                </a>
-              )}
-
-              <div className="flex items-center justify-end gap-1 pt-1 border-t border-border/50">
-                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(v)}><Edit2 className="h-3.5 w-3.5" /></Button>
-                <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => setDeletingId(v.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
-              </div>
+          {/* Detail pane - desktop only */}
+          {selectedVenue && (
+            <div className="hidden md:flex flex-1 rounded-xl border border-border bg-card overflow-hidden min-h-[500px]">
+              <VenueDetailPane venue={selectedVenue} onEdit={openEdit} onDelete={(id) => setDeletingId(id)} />
             </div>
-          ))}
+          )}
         </div>
       )}
+
+      {/* Mobile full-page detail */}
+      <MobileFullPage open={!!selectedVenue} onClose={() => setSelectedVenue(null)}>
+        <VenueDetailPane venue={selectedVenue} onEdit={(v) => { setSelectedVenue(null); openEdit(v); }} onDelete={(id) => { setSelectedVenue(null); setDeletingId(id); }} />
+      </MobileFullPage>
 
       {/* Form Dialog */}
       <Dialog open={showForm} onOpenChange={setShowForm}>
@@ -266,14 +341,8 @@ export default function Venues() {
           </DialogHeader>
           <form onSubmit={handleSave} className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
-              <div className="col-span-2">
-                <Label>Venue Name *</Label>
-                <Input value={form.venue_name} onChange={e => setForm(f => ({ ...f, venue_name: e.target.value }))} required />
-              </div>
-              <div>
-                <Label>City *</Label>
-                <Input value={form.city} onChange={e => setForm(f => ({ ...f, city: e.target.value }))} required />
-              </div>
+              <div className="col-span-2"><Label>Venue Name *</Label><Input value={form.venue_name} onChange={e => setForm(f => ({ ...f, venue_name: e.target.value }))} required /></div>
+              <div><Label>City *</Label><Input value={form.city} onChange={e => setForm(f => ({ ...f, city: e.target.value }))} required /></div>
               <div>
                 <Label>Property Category</Label>
                 <Select value={form.property_category} onValueChange={v => setForm(f => ({ ...f, property_category: v }))}>
@@ -281,10 +350,7 @@ export default function Venues() {
                   <SelectContent>{PROPERTY_CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div className="col-span-2">
-                <Label>Address</Label>
-                <Input value={form.address} onChange={e => setForm(f => ({ ...f, address: e.target.value }))} placeholder="Full address for Google Maps" />
-              </div>
+              <div className="col-span-2"><Label>Address</Label><Input value={form.address} onChange={e => setForm(f => ({ ...f, address: e.target.value }))} placeholder="Full address for Google Maps" /></div>
               <div>
                 <Label>Venue Type</Label>
                 <Select value={form.venue_type} onValueChange={v => setForm(f => ({ ...f, venue_type: v }))}>
@@ -299,18 +365,9 @@ export default function Venues() {
                   <SelectContent>{["Partner Venue", "Good Terms", "Neutral", "Bad Terms"].map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div>
-                <Label>Guest Capacity</Label>
-                <Input type="number" value={form.guest_capacity} onChange={e => setForm(f => ({ ...f, guest_capacity: e.target.value }))} />
-              </div>
-              <div>
-                <Label>Room Count</Label>
-                <Input type="number" value={form.room_count} onChange={e => setForm(f => ({ ...f, room_count: e.target.value }))} />
-              </div>
-              <div>
-                <Label>Approx Per Day Rate (₹)</Label>
-                <Input type="number" value={form.per_day_rate} onChange={e => setForm(f => ({ ...f, per_day_rate: e.target.value }))} placeholder="e.g. 150000" />
-              </div>
+              <div><Label>Guest Capacity</Label><Input type="number" value={form.guest_capacity} onChange={e => setForm(f => ({ ...f, guest_capacity: e.target.value }))} /></div>
+              <div><Label>Room Count</Label><Input type="number" value={form.room_count} onChange={e => setForm(f => ({ ...f, room_count: e.target.value }))} /></div>
+              <div><Label>Approx Per Day Rate (₹)</Label><Input type="number" value={form.per_day_rate} onChange={e => setForm(f => ({ ...f, per_day_rate: e.target.value }))} placeholder="e.g. 150000" /></div>
               <div>
                 <Label>Price Range</Label>
                 <Select value={form.price_range} onValueChange={v => setForm(f => ({ ...f, price_range: v }))}>
@@ -319,74 +376,36 @@ export default function Venues() {
                 </Select>
               </div>
             </div>
-
-            {/* Contact */}
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Contact Details</p>
             <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label>Contact Person</Label>
-                <Input value={form.contact_person} onChange={e => setForm(f => ({ ...f, contact_person: e.target.value }))} />
-              </div>
-              <div>
-                <Label>Phone</Label>
-                <Input value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} />
-              </div>
-              <div>
-                <Label>Email</Label>
-                <Input value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} />
-              </div>
-              <div>
-                <Label>Instagram</Label>
-                <Input value={form.instagram} onChange={e => setForm(f => ({ ...f, instagram: e.target.value }))} placeholder="@handle or URL" />
-              </div>
-              <div className="col-span-2">
-                <Label>Website</Label>
-                <Input value={form.website} onChange={e => setForm(f => ({ ...f, website: e.target.value }))} placeholder="https://..." />
-              </div>
+              <div><Label>Contact Person</Label><Input value={form.contact_person} onChange={e => setForm(f => ({ ...f, contact_person: e.target.value }))} /></div>
+              <div><Label>Phone</Label><Input value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} /></div>
+              <div><Label>Email</Label><Input value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} /></div>
+              <div><Label>Instagram</Label><Input value={form.instagram} onChange={e => setForm(f => ({ ...f, instagram: e.target.value }))} placeholder="@handle or URL" /></div>
+              <div className="col-span-2"><Label>Website</Label><Input value={form.website} onChange={e => setForm(f => ({ ...f, website: e.target.value }))} placeholder="https://..." /></div>
             </div>
-
-            {/* Facilities */}
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Facilities & Permissions</p>
             <div className="grid grid-cols-2 gap-3">
-              {[
-                ["outside_catering_allowed", "Outside Catering Allowed?"],
-                ["late_night_music_allowed", "Late Night Music Allowed?"],
-                ["swimming_pool", "Has Swimming Pool?"],
-                ["beach_front", "Beach Front?"],
-                ["private_beach_access", "Private Beach Access?"],
-              ].map(([key, label]) => (
+              {[["outside_catering_allowed", "Outside Catering Allowed?"], ["late_night_music_allowed", "Late Night Music Allowed?"], ["swimming_pool", "Has Swimming Pool?"], ["beach_front", "Beach Front?"], ["private_beach_access", "Private Beach Access?"]].map(([key, label]) => (
                 <div key={key} className="flex items-center justify-between rounded-lg border border-border p-3">
                   <Label className="text-sm">{label}</Label>
                   <Switch checked={!!form[key]} onCheckedChange={v => setForm(f => ({ ...f, [key]: v }))} />
                 </div>
               ))}
             </div>
-
+            <div><Label>Licenses Required</Label><Input value={form.licenses_required} onChange={e => setForm(f => ({ ...f, licenses_required: e.target.value }))} placeholder="PPL, Liquor, Forest Dept, Other..." /></div>
+            <div><Label>Commission Structure</Label><Input value={form.commission_structure} onChange={e => setForm(f => ({ ...f, commission_structure: e.target.value }))} placeholder="e.g. 10% on bookings" /></div>
             <div>
-              <Label>Licenses Required</Label>
-              <Input value={form.licenses_required} onChange={e => setForm(f => ({ ...f, licenses_required: e.target.value }))} placeholder="PPL, Liquor, Forest Dept, Other..." />
-            </div>
-
-            <div>
-              <Label>Commission Structure</Label>
-              <Input value={form.commission_structure} onChange={e => setForm(f => ({ ...f, commission_structure: e.target.value }))} placeholder="e.g. 10% on bookings" />
-            </div>
-
-            {/* Rate Quotation Upload */}
-            <div>
-              <Label>Attach Rate Quotation (Current Year)</Label>
+              <Label>Attach Rate Quotation</Label>
               <div className="mt-1 flex items-center gap-3">
                 <label className="cursor-pointer flex items-center gap-2 px-3 py-2 rounded-lg border border-border text-sm hover:bg-secondary transition-colors">
                   <input type="file" className="hidden" onChange={handleFileUpload} accept=".pdf,.jpg,.png,.xlsx,.doc,.docx" />
                   <Upload className="h-4 w-4" />
                   {uploading ? "Uploading..." : "Upload File"}
                 </label>
-                {form.rate_quotation_url && (
-                  <a href={form.rate_quotation_url} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">📄 View File</a>
-                )}
+                {form.rate_quotation_url && <a href={form.rate_quotation_url} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">📄 View File</a>}
               </div>
             </div>
-
             <div>
               <Label className="mb-2 block">Event Types Supported</Label>
               <div className="flex flex-wrap gap-2">
@@ -398,12 +417,7 @@ export default function Venues() {
                 ))}
               </div>
             </div>
-
-            <div>
-              <Label>Notes</Label>
-              <Textarea value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} rows={3} />
-            </div>
-
+            <div><Label>Notes</Label><Textarea value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} rows={3} /></div>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
               <Button type="submit" disabled={saving}>{saving ? "Saving..." : editingVenue ? "Update" : "Add Venue"}</Button>
@@ -412,7 +426,6 @@ export default function Venues() {
         </DialogContent>
       </Dialog>
 
-      {/* Delete confirm */}
       <Dialog open={!!deletingId} onOpenChange={() => setDeletingId(null)}>
         <DialogContent className="max-w-sm">
           <DialogHeader><DialogTitle>Delete Venue?</DialogTitle></DialogHeader>

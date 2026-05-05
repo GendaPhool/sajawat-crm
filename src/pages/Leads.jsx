@@ -316,10 +316,23 @@ export default function Leads() {
 
   const handleSave = async (data) => {
     if (editingLead) {
-      const updated = await base44.entities.Lead.update(editingLead.id, data);
+      await base44.entities.Lead.update(editingLead.id, data);
       if (selectedLead?.id === editingLead.id) setSelectedLead({ ...selectedLead, ...data });
     } else {
-      await base44.entities.Lead.create(data);
+      const newLead = await base44.entities.Lead.create(data);
+      // Auto-create customer if not exists
+      if (data.client_name && data.phone) {
+        const existing = await base44.entities.Customer.filter({ phone: data.phone }).catch(() => []);
+        if (existing.length === 0) {
+          await base44.entities.Customer.create({
+            client_name: data.client_name,
+            phone: data.phone,
+            email: data.email || "",
+            city: data.city || "",
+            lead_id: newLead.id,
+          });
+        }
+      }
     }
     setShowForm(false);
     setEditingLead(null);

@@ -1,0 +1,99 @@
+{
+  "name": "Guest",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "title": "Event ID"
+    },
+    "event_name": {
+      "type": "string",
+      "title": "Event Name"
+    },
+    "guest_name": {
+      "type": "string",
+      "title": "Guest Name"
+    },
+    "phone": {
+      "type": "string",
+      "title": "Phone / WhatsApp"
+    },
+    "email": {
+      "type": "string",
+      "title": "Email"
+    },
+    "group_name": {
+      "type": "string",
+      "title": "Group / Family"
+    },
+    "side": {
+      "type": "string",
+      "title": "Side",
+      "enum": [
+        "Bride's Side",
+        "Groom's Side",
+        "Both",
+        "Other"
+      ],
+      "default": "Other"
+    },
+    "rsvp_status": {
+      "type": "string",
+      "title": "RSVP Status",
+      "enum": [
+        "Invited",
+        "Confirmed",
+        "Declined",
+        "Maybe",
+        "Not Responded"
+      ],
+      "default": "Invited"
+    },
+    "meal_preference": {
+      "type": "string",
+      "title": "Meal Preference",
+      "enum": [
+        "Veg",
+        "Non-Veg",
+        "Jain",
+        "No Preference"
+      ],
+      "default": "No Preference"
+    },
+    "attending_functions": {
+      "type": "array",
+      "title": "Attending Functions",
+      "items": {
+        "type": "string"
+      }
+    },
+    "plus_ones": {
+      "type": "number",
+      "title": "Plus Ones",
+      "default": 0
+    },
+    "accommodation_required": {
+      "type": "boolean",
+      "title": "Accommodation Required",
+      "default": false
+    },
+    "whatsapp_sent": {
+      "type": "boolean",
+      "title": "WhatsApp Sent",
+      "default": false
+    },
+    "whatsapp_sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "WhatsApp Sent At"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "event_id",
+    "guest_name"
+  ]
+}

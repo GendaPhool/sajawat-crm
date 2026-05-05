@@ -24,6 +24,7 @@ import Venues from './pages/Venues';
 import Landing from './pages/Landing';
 import Settings from './pages/Settings';
 import DataManager from './pages/DataManager';
+import RSVP from './pages/RSVP';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -69,6 +70,7 @@ const AuthenticatedApp = () => {
         <Route path="/landing" element={<Landing />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/data" element={<DataManager />} />
+        <Route path="/rsvp" element={<RSVP />} />
         <Route path="*" element={<PageNotFound />} />
       </Route>
     </Routes>

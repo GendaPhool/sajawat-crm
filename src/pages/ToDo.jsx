@@ -2,11 +2,11 @@ import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Link } from "react-router-dom";
 import { Plus, CheckCircle2, Circle, Clock, CalendarDays } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import MeetingFormDialog from "../components/meetings/MeetingFormDialog";
 import StatusBadge from "../components/StatusBadge";
@@ -26,6 +26,7 @@ export default function ToDo() {
   const [eventSearch, setEventSearch] = useState("");
   const [showEventDrop, setShowEventDrop] = useState(false);
   const [statusFilter, setStatusFilter] = useState("active");
+  const [ownerFilter, setOwnerFilter] = useState("all");
 
   const load = async () => {
     const [todoData, eventData, userData, leadData] = await Promise.all([
@@ -83,10 +84,12 @@ export default function ToDo() {
     setMeetingEvent(null);
   };
 
+  const allOwners = [...new Set(todos.map(t => t.owner).filter(Boolean))].sort();
+
   const filtered = todos.filter(t => {
-    if (statusFilter === "active") return t.status !== "Done";
-    if (statusFilter === "done") return t.status === "Done";
-    return true;
+    const matchStatus = statusFilter === "active" ? t.status !== "Done" : statusFilter === "done" ? t.status === "Done" : true;
+    const matchOwner = ownerFilter === "all" || t.owner === ownerFilter;
+    return matchStatus && matchOwner;
   });
 
   const doneTodos = statusFilter === "done" ? filtered : [];
@@ -117,10 +120,19 @@ export default function ToDo() {
       </div>
 
       {/* Filters */}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2 items-center">
         {[["active", "Active"], ["done", "Done"], ["all", "All"]].map(([v, l]) => (
           <button key={v} onClick={() => setStatusFilter(v)} className={`px-4 py-1.5 rounded-full text-xs font-medium border transition-all ${statusFilter === v ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:bg-secondary"}`}>{l}</button>
         ))}
+        {allOwners.length > 0 && (
+          <Select value={ownerFilter} onValueChange={setOwnerFilter}>
+            <SelectTrigger className="h-8 text-xs w-auto min-w-[130px]"><SelectValue placeholder="All Owners" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Owners</SelectItem>
+              {allOwners.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        )}
       </div>
 
       {statusFilter !== "done" && overdue.length > 0 && (

@@ -1,0 +1,44 @@
+{
+  "name": "WhatsAppConfig",
+  "type": "object",
+  "properties": {
+    "api_provider": {
+      "type": "string",
+      "title": "API Provider",
+      "enum": [
+        "Meta (Official)",
+        "Twilio",
+        "Gupshup",
+        "Wati",
+        "Other"
+      ],
+      "default": "Meta (Official)"
+    },
+    "phone_number_id": {
+      "type": "string",
+      "title": "Phone Number ID (Meta)"
+    },
+    "access_token": {
+      "type": "string",
+      "title": "Access Token / API Key"
+    },
+    "api_endpoint": {
+      "type": "string",
+      "title": "Custom API Endpoint (if Other)"
+    },
+    "from_number": {
+      "type": "string",
+      "title": "From WhatsApp Number"
+    },
+    "template_name": {
+      "type": "string",
+      "title": "Default Template Name"
+    },
+    "is_active": {
+      "type": "boolean",
+      "title": "Active",
+      "default": false
+    }
+  },
+  "required": []
+}
