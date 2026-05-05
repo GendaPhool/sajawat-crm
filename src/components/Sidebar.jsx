@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Users, CalendarDays, PartyPopper, Store, Receipt,
   BarChart3, Calendar, X, Flower2, CheckSquare, FileText, UserCheck, Building2,
-  ChevronLeft, ChevronRight, Settings, DatabaseZap, Ticket
+  ChevronLeft, ChevronRight, ChevronDown, Settings, DatabaseZap, Ticket
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { base44 } from "@/api/base44Client";
@@ -55,6 +55,11 @@ export default function Sidebar({ open, onClose, collapsed, onToggleCollapse }) 
   const location = useLocation();
   const [user, setUser] = useState(null);
   const [brand, setBrand] = useState(null);
+  const [collapsedGroups, setCollapsedGroups] = useState({});
+
+  const toggleGroup = (label) => {
+    setCollapsedGroups(prev => ({ ...prev, [label]: !prev[label] }));
+  };
 
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => {});
@@ -102,33 +107,44 @@ export default function Sidebar({ open, onClose, collapsed, onToggleCollapse }) 
 
         {/* Navigation */}
         <nav className={cn("flex-1 overflow-y-auto py-3", collapsed ? "px-2" : "px-3")}>
-          {navGroups.map((group) => (
-            <div key={group.label} className="mb-4">
-              {!collapsed && (
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/40 px-3 mb-1">{group.label}</p>
-              )}
-              <div className="space-y-0.5">
-                {group.items.map((item) => (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    onClick={onClose}
-                    title={collapsed ? item.label : undefined}
-                    className={cn(
-                      "flex items-center rounded-lg text-sm font-medium transition-all duration-200",
-                      collapsed ? "justify-center h-10 w-10 mx-auto" : "gap-3 px-3 py-2",
-                      isActive(item.path)
-                        ? "bg-sidebar-primary/15 text-sidebar-primary"
-                        : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
-                    )}
+          {navGroups.map((group) => {
+            const isGroupCollapsed = collapsedGroups[group.label];
+            return (
+              <div key={group.label} className="mb-4">
+                {!collapsed && (
+                  <button
+                    onClick={() => toggleGroup(group.label)}
+                    className="w-full flex items-center justify-between px-3 mb-1 group"
                   >
-                    <item.icon className="h-4 w-4 shrink-0" />
-                    {!collapsed && item.label}
-                  </Link>
-                ))}
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/40 group-hover:text-sidebar-foreground/70 transition-colors">{group.label}</p>
+                    <ChevronDown className={cn("h-3 w-3 text-sidebar-foreground/30 group-hover:text-sidebar-foreground/60 transition-all duration-200", isGroupCollapsed && "-rotate-90")} />
+                  </button>
+                )}
+                {!isGroupCollapsed && (
+                  <div className="space-y-0.5">
+                    {group.items.map((item) => (
+                      <Link
+                        key={item.path}
+                        to={item.path}
+                        onClick={onClose}
+                        title={collapsed ? item.label : undefined}
+                        className={cn(
+                          "flex items-center rounded-lg text-sm font-medium transition-all duration-200",
+                          collapsed ? "justify-center h-10 w-10 mx-auto" : "gap-3 px-3 py-2",
+                          isActive(item.path)
+                            ? "bg-sidebar-primary/15 text-sidebar-primary"
+                            : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                        )}
+                      >
+                        <item.icon className="h-4 w-4 shrink-0" />
+                        {!collapsed && item.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </nav>
 
         {/* User profile + collapse */}
