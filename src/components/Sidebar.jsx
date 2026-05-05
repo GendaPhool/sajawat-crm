@@ -8,22 +8,47 @@ import {
 import { cn } from "@/lib/utils";
 import { base44 } from "@/api/base44Client";
 
-const navItems = [
-  { label: "Dashboard", icon: LayoutDashboard, path: "/" },
-  { label: "Leads", icon: Users, path: "/leads" },
-  { label: "Customers", icon: UserCheck, path: "/customers" },
-  { label: "Meetings", icon: CalendarDays, path: "/meetings" },
-  { label: "Events", icon: PartyPopper, path: "/events" },
-  { label: "Venues", icon: Building2, path: "/venues" },
-  { label: "Vendors", icon: Store, path: "/vendors" },
-  { label: "Expenses", icon: Receipt, path: "/expenses" },
-  { label: "Finance", icon: BarChart3, path: "/finance" },
-  { label: "Calendar", icon: Calendar, path: "/calendar" },
-  { label: "To-Do", icon: CheckSquare, path: "/todo" },
-  { label: "Quotations", icon: FileText, path: "/quotations" },
-  { label: "RSVP / Guests", icon: Ticket, path: "/rsvp" },
-  { label: "Data Manager", icon: DatabaseZap, path: "/data" },
-  { label: "Settings", icon: Settings, path: "/settings" },
+const navGroups = [
+  {
+    label: "Overview",
+    items: [
+      { label: "Dashboard", icon: LayoutDashboard, path: "/" },
+      { label: "Calendar", icon: Calendar, path: "/calendar" },
+      { label: "To-Do", icon: CheckSquare, path: "/todo" },
+    ],
+  },
+  {
+    label: "Sales",
+    items: [
+      { label: "Leads", icon: Users, path: "/leads" },
+      { label: "Customers", icon: UserCheck, path: "/customers" },
+      { label: "Meetings", icon: CalendarDays, path: "/meetings" },
+      { label: "Quotations", icon: FileText, path: "/quotations" },
+    ],
+  },
+  {
+    label: "Events",
+    items: [
+      { label: "Events", icon: PartyPopper, path: "/events" },
+      { label: "RSVP / Guests", icon: Ticket, path: "/rsvp" },
+      { label: "Venues", icon: Building2, path: "/venues" },
+    ],
+  },
+  {
+    label: "Operations",
+    items: [
+      { label: "Vendors", icon: Store, path: "/vendors" },
+      { label: "Expenses", icon: Receipt, path: "/expenses" },
+      { label: "Finance", icon: BarChart3, path: "/finance" },
+    ],
+  },
+  {
+    label: "System",
+    items: [
+      { label: "Data Manager", icon: DatabaseZap, path: "/data" },
+      { label: "Settings", icon: Settings, path: "/settings" },
+    ],
+  },
 ];
 
 export default function Sidebar({ open, onClose, collapsed, onToggleCollapse }) {
@@ -72,24 +97,33 @@ export default function Sidebar({ open, onClose, collapsed, onToggleCollapse }) 
         </div>
 
         {/* Navigation */}
-        <nav className={cn("flex-1 overflow-y-auto py-4 space-y-1", collapsed ? "px-2" : "px-3")}>
-          {navItems.map((item) => (
-            <Link
-              key={item.path}
-              to={item.path}
-              onClick={onClose}
-              title={collapsed ? item.label : undefined}
-              className={cn(
-                "flex items-center rounded-lg text-sm font-medium transition-all duration-200",
-                collapsed ? "justify-center h-10 w-10 mx-auto" : "gap-3 px-3 py-2.5",
-                isActive(item.path)
-                  ? "bg-sidebar-primary/15 text-sidebar-primary"
-                  : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+        <nav className={cn("flex-1 overflow-y-auto py-3", collapsed ? "px-2" : "px-3")}>
+          {navGroups.map((group) => (
+            <div key={group.label} className="mb-4">
+              {!collapsed && (
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/40 px-3 mb-1">{group.label}</p>
               )}
-            >
-              <item.icon className="h-4 w-4 shrink-0" />
-              {!collapsed && item.label}
-            </Link>
+              <div className="space-y-0.5">
+                {group.items.map((item) => (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    onClick={onClose}
+                    title={collapsed ? item.label : undefined}
+                    className={cn(
+                      "flex items-center rounded-lg text-sm font-medium transition-all duration-200",
+                      collapsed ? "justify-center h-10 w-10 mx-auto" : "gap-3 px-3 py-2",
+                      isActive(item.path)
+                        ? "bg-sidebar-primary/15 text-sidebar-primary"
+                        : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                    )}
+                  >
+                    <item.icon className="h-4 w-4 shrink-0" />
+                    {!collapsed && item.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
           ))}
         </nav>
 
