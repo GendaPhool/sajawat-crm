@@ -54,9 +54,11 @@ const navGroups = [
 export default function Sidebar({ open, onClose, collapsed, onToggleCollapse }) {
   const location = useLocation();
   const [user, setUser] = useState(null);
+  const [brand, setBrand] = useState(null);
 
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => {});
+    base44.entities.BrandSettings.list().then(b => b[0] && setBrand(b[0])).catch(() => {});
   }, [location.pathname]);
 
   const isActive = (path) => {
@@ -82,8 +84,10 @@ export default function Sidebar({ open, onClose, collapsed, onToggleCollapse }) 
       >
         {/* Logo */}
         <div className={cn("flex h-16 items-center border-b border-sidebar-border shrink-0", collapsed ? "lg:justify-center px-3" : "gap-3 px-5")}>
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sidebar-primary/20 shrink-0">
-            <Flower2 className="h-5 w-5 text-sidebar-primary" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sidebar-primary/20 shrink-0 overflow-hidden">
+            {brand?.logo_url
+              ? <img src={brand.logo_url} alt="logo" className="h-full w-full object-cover" />
+              : <Flower2 className="h-5 w-5 text-sidebar-primary" />}
           </div>
           {!collapsed && (
             <div className="flex-1 min-w-0">
