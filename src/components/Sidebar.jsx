@@ -57,7 +57,7 @@ export default function Sidebar({ open, onClose, collapsed, onToggleCollapse }) 
 
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => {});
-  }, []);
+  }, [location.pathname]);
 
   const isActive = (path) => {
     if (path === "/") return location.pathname === "/";
