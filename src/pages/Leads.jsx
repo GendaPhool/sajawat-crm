@@ -478,7 +478,7 @@ export default function Leads() {
 
         </TabsContent>
 
-        <TabsContent value="lost" className="flex-1 overflow-y-auto px-4 md:px-6 pb-6">
+        <TabsContent value="lost" className="flex-1 flex flex-col overflow-hidden mt-0">
           <LostLeadAnalysis leads={lostLeads} users={users} onRefresh={loadLeads} />
         </TabsContent>
       </Tabs>
