@@ -451,50 +451,50 @@ export default function Leads() {
           </div>
         </div>
 
-        <TabsContent value="pipeline" className="flex-1 flex flex-col overflow-hidden mt-0 hidden">
-          {/* Side-by-side pane */}
-          {filtered.length === 0 ?
-          <div className="flex-1 flex items-center justify-center px-6">
-              <EmptyState icon={Users} title="No leads found" description="Add your first lead to get started" action={<Button onClick={() => setShowForm(true)}><Plus className="h-4 w-4 mr-2" />Add Lead</Button>} />
-            </div> :
+        
 
-          <div className="flex-1 flex overflow-hidden">
-              {/* Lead grid */}
-              <div className={`flex flex-col overflow-hidden ${selectedLead ? "md:w-[55%] lg:w-[50%] md:shrink-0" : "flex-1"} flex-1 md:flex-none`}>
-                <div className="flex-1 overflow-y-auto px-4 md:px-6 py-3 pb-6">
-                  <div className={`grid gap-3 ${selectedLead ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"}`}>
-                    {filtered.map((lead) =>
-                  <LeadCard
-                    key={lead.id}
-                    lead={lead}
-                    selected={selectedLead?.id === lead.id}
-                    onClick={() => setSelectedLead(selectedLead?.id === lead.id ? null : lead)} />
 
-                  )}
-                  </div>
-                </div>
-              </div>
 
-              {/* Detail pane — desktop only */}
-              {selectedLead &&
-            <div className="hidden md:flex flex-1 overflow-hidden">
-                  <LeadDetailPane
-                lead={selectedLead}
-                onClose={() => setSelectedLead(null)}
-                onEdit={(l) => {setEditingLead(l);setShowForm(true);}}
-                onScheduleMeeting={(l) => {setMeetingLead(l);setShowMeeting(true);}}
-                onConvert={handleConvert}
-                onMarkLost={(l) => {setMarkingLost(l);setLossReason("");}}
-                onRefresh={loadLeads}
-                onDelete={async (l) => {await base44.entities.Lead.delete(l.id);setSelectedLead(null);loadLeads();}}
-                users={users} />
-              
-                </div>
-            }
-            </div>
-          }
 
-        </TabsContent>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
 
         <TabsContent value="lost" className="flex-1 flex flex-col overflow-hidden mt-0">
           <LostLeadAnalysis leads={lostLeads} users={users} onRefresh={loadLeads} />
