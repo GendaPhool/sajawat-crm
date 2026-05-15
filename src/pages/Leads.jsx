@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useNavigate } from "react-router-dom";
-import { Plus, Search, Phone, Calendar, ArrowRight, X, Mail, MessageSquare, FileText, Clock, Filter } from "lucide-react";
+import { Plus, Search, Phone, Calendar, ArrowRight, X, Mail, MessageSquare, FileText, Clock, Filter, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -71,7 +71,7 @@ function LeadCard({ lead, selected, onClick }) {
   );
 }
 
-function LeadDetailPane({ lead, onClose, onEdit, onConvert, onMarkLost, onRefresh, users }) {
+function LeadDetailPane({ lead, onClose, onEdit, onConvert, onMarkLost, onRefresh, onDelete, users }) {
   const [meetings, setMeetings] = useState([]);
   const [callLogs, setCallLogs] = useState([]);
   const [showCallLog, setShowCallLog] = useState(false);
@@ -141,6 +141,7 @@ function LeadDetailPane({ lead, onClose, onEdit, onConvert, onMarkLost, onRefres
         </div>
         <div className="flex items-center gap-1 shrink-0">
           <Button size="sm" variant="ghost" onClick={() => onEdit(lead)}>Edit</Button>
+          {onDelete && <Button size="sm" variant="ghost" className="text-destructive hover:bg-destructive/10" onClick={() => onDelete(lead)}><Trash2 className="h-3.5 w-3.5" /></Button>}
         </div>
       </div>
 
@@ -303,16 +304,29 @@ export default function Leads() {
     return () => document.removeEventListener("scheduleMeeting", handler);
   }, []);
 
-  const filtered = leads.filter(l => {
+  const lostLeads = leads.filter(l => l.lead_status === "Lost");
+
+  // Active leads filtered by type+source+search (no status) for tab counts
+  const activeLeadsBase = leads.filter(l => {
     if (l.lead_status === "Lost") return false;
     const matchSearch = !search || l.client_name?.toLowerCase().includes(search.toLowerCase()) || l.phone?.includes(search) || l.city?.toLowerCase().includes(search.toLowerCase());
-    const matchStatus = statusFilter === "all" || l.lead_status === statusFilter;
     const matchType = typeFilter === "all" || l.event_type === typeFilter;
     const matchSource = sourceFilter === "all" || l.lead_source === sourceFilter;
-    return matchSearch && matchStatus && matchType && matchSource;
+    return matchSearch && matchType && matchSource;
   });
 
-  const lostLeads = leads.filter(l => l.lead_status === "Lost");
+  const filtered = activeLeadsBase.filter(l => {
+    const matchStatus = statusFilter === "all" || l.lead_status === statusFilter;
+    return matchStatus;
+  });
+
+  const pipelineTabCount = activeLeadsBase.length;
+  const lostTabCount = leads.filter(l => {
+    if (l.lead_status !== "Lost") return false;
+    const matchType = typeFilter === "all" || l.event_type === typeFilter;
+    const matchSource = sourceFilter === "all" || l.lead_source === sourceFilter;
+    return matchType && matchSource;
+  }).length;
 
   const handleSave = async (data) => {
     if (editingLead) {
@@ -389,31 +403,30 @@ export default function Leads() {
   return (
     <div className="h-full flex flex-col -m-4 md:-m-6 lg:-m-8">
       {/* Top bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 md:px-6 py-4 border-b border-border bg-background shrink-0">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 md:px-6 py-3 border-b border-border bg-background shrink-0">
         <div>
           <h1 className="text-xl font-bold tracking-tight font-display">Leads</h1>
           <p className="text-xs text-muted-foreground">{activeLeads.length} active · {lostLeads.length} lost</p>
         </div>
-        <Button onClick={() => { setEditingLead(null); setShowForm(true); }} className="gap-2 sm:w-auto w-full">
+        <Button onClick={() => { setEditingLead(null); setShowForm(true); }} className="gap-2 sm:w-auto w-full" size="sm">
           <Plus className="h-4 w-4" /> Add Lead
         </Button>
       </div>
 
       <Tabs defaultValue="pipeline" className="flex-1 flex flex-col overflow-hidden">
-        <TabsList className="bg-secondary/50 mx-4 md:mx-6 mt-3 mb-0 w-fit shrink-0">
-          <TabsTrigger value="pipeline">Pipeline ({activeLeads.length})</TabsTrigger>
-          <TabsTrigger value="lost">Lost ({lostLeads.length})</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="pipeline" className="flex-1 flex flex-col overflow-hidden mt-0 pt-3">
-          {/* Filters */}
-          <div className="px-4 md:px-6 pb-3 flex flex-wrap gap-2 shrink-0">
-            <div className="relative flex-1 min-w-[180px]">
+        {/* Tab header + filters inline */}
+        <div className="flex flex-wrap items-center gap-2 px-4 md:px-6 py-2 border-b border-border bg-background shrink-0">
+          <TabsList className="bg-secondary/50 shrink-0">
+            <TabsTrigger value="pipeline">Pipeline ({pipelineTabCount})</TabsTrigger>
+            <TabsTrigger value="lost">Lost ({lostTabCount})</TabsTrigger>
+          </TabsList>
+          <div className="flex flex-wrap gap-2 ml-auto">
+            <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-              <Input placeholder="Search leads..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 h-8 text-sm" />
+              <Input placeholder="Search leads..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 h-8 text-xs w-40" />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="h-8 text-xs w-auto min-w-[130px]"><SelectValue placeholder="Status" /></SelectTrigger>
+              <SelectTrigger className="h-8 text-xs w-auto min-w-[110px]"><SelectValue placeholder="Status" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Statuses</SelectItem>
                 <SelectItem value="Fresh">Fresh</SelectItem>
@@ -422,21 +435,23 @@ export default function Leads() {
               </SelectContent>
             </Select>
             <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="h-8 text-xs w-auto min-w-[130px]"><SelectValue placeholder="Event Type" /></SelectTrigger>
+              <SelectTrigger className="h-8 text-xs w-auto min-w-[110px]"><SelectValue placeholder="Event Type" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Event Types</SelectItem>
                 {["Wedding", "Destination Wedding", "Engagement", "Reception", "Corporate Event", "Birthday", "Anniversary", "Other"].map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={sourceFilter} onValueChange={setSourceFilter}>
-              <SelectTrigger className="h-8 text-xs w-auto min-w-[120px]"><SelectValue placeholder="Source" /></SelectTrigger>
+              <SelectTrigger className="h-8 text-xs w-auto min-w-[100px]"><SelectValue placeholder="Source" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Sources</SelectItem>
                 {["Meta Ads", "Instagram", "Website", "Referral", "Walk-in", "Manual Entry"].map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
+        </div>
 
+        <TabsContent value="pipeline" className="flex-1 flex flex-col overflow-hidden mt-0">
           {/* Side-by-side pane */}
           {filtered.length === 0 ? (
             <div className="flex-1 flex items-center justify-center px-6">
@@ -444,21 +459,23 @@ export default function Leads() {
             </div>
           ) : (
             <div className="flex-1 flex overflow-hidden">
-              {/* Lead list — always visible */}
-              <div className={`flex flex-col overflow-hidden transition-all duration-200 ${selectedLead ? "md:w-80 lg:w-96 md:shrink-0" : "flex-1"} flex-1 md:flex-none`}>
-                <div className="flex-1 overflow-y-auto px-4 md:px-6 space-y-2 pb-4">
-                  {filtered.map(lead => (
-                    <LeadCard
-                      key={lead.id}
-                      lead={lead}
-                      selected={selectedLead?.id === lead.id}
-                      onClick={() => setSelectedLead(selectedLead?.id === lead.id ? null : lead)}
-                    />
-                  ))}
+              {/* Lead grid */}
+              <div className={`flex flex-col overflow-hidden ${selectedLead ? "md:w-[55%] lg:w-[50%] md:shrink-0" : "flex-1"} flex-1 md:flex-none`}>
+                <div className="flex-1 overflow-y-auto px-4 md:px-6 py-3 pb-6">
+                  <div className={`grid gap-3 ${selectedLead ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"}`}>
+                    {filtered.map(lead => (
+                      <LeadCard
+                        key={lead.id}
+                        lead={lead}
+                        selected={selectedLead?.id === lead.id}
+                        onClick={() => setSelectedLead(selectedLead?.id === lead.id ? null : lead)}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              {/* Detail pane — desktop only (side by side) */}
+              {/* Detail pane — desktop only */}
               {selectedLead && (
                 <div className="hidden md:flex flex-1 overflow-hidden">
                   <LeadDetailPane
@@ -469,6 +486,7 @@ export default function Leads() {
                     onConvert={handleConvert}
                     onMarkLost={(l) => { setMarkingLost(l); setLossReason(""); }}
                     onRefresh={loadLeads}
+                    onDelete={async (l) => { await base44.entities.Lead.delete(l.id); setSelectedLead(null); loadLeads(); }}
                     users={users}
                   />
                 </div>
@@ -512,6 +530,7 @@ export default function Leads() {
           onConvert={handleConvert}
           onMarkLost={(l) => { setMarkingLost(l); setLossReason(""); }}
           onRefresh={loadLeads}
+          onDelete={async (l) => { await base44.entities.Lead.delete(l.id); setSelectedLead(null); loadLeads(); }}
           users={users}
         />
       </MobileFullPage>

@@ -48,7 +48,16 @@ export default function Events() {
     return matchSearch && matchStatus && matchManager && matchSales;
   });
 
-  const countForStatus = (s) => events.filter(e => e.event_status === s).length;
+  // Base filter (manager + sales + search) without status filter — for tab counts
+  const filteredForCounts = events.filter(e => {
+    const matchSearch = !search || e.event_name?.toLowerCase().includes(search.toLowerCase()) || e.client_name?.toLowerCase().includes(search.toLowerCase());
+    const matchManager = managerFilter === "all" || e.event_manager === managerFilter;
+    const matchSales = salesFilter === "all" || e.sales_owner === salesFilter;
+    return matchSearch && matchManager && matchSales;
+  });
+
+  const countForStatus = (s) => filteredForCounts.filter(e => e.event_status === s).length;
+  const countAll = filteredForCounts.length;
 
   const handleSave = async (data) => {
     if (editingEvent) {
@@ -76,76 +85,88 @@ export default function Events() {
 
   const handleEdit = (event) => { setEditingEvent(event); setShowForm(true); };
   const handleSelect = (event) => setSelectedEvent(prev => prev?.id === event.id ? null : event);
+  const handleDelete = async (event) => {
+    if (!window.confirm(`Delete "${event.event_name}"? This cannot be undone.`)) return;
+    await base44.entities.Event.delete(event.id);
+    setSelectedEvent(null);
+    loadEvents();
+  };
 
   if (loading) return <div className="flex items-center justify-center h-64"><div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" /></div>;
 
   return (
-    <div className="flex flex-col h-full gap-4">
-      {/* Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shrink-0">
+    <div className="h-full flex flex-col -m-4 md:-m-6 lg:-m-8">
+      {/* Top bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 md:px-6 py-3 border-b border-border bg-background shrink-0">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight font-display">Events</h1>
-          <p className="text-sm text-muted-foreground">{events.length} total events</p>
+          <h1 className="text-xl font-bold tracking-tight font-display">Events</h1>
+          <p className="text-xs text-muted-foreground">{events.length} total events</p>
         </div>
-        <Button onClick={() => { setEditingEvent(null); setShowForm(true); }} className="gap-2 self-start sm:self-auto">
+        <Button onClick={() => { setEditingEvent(null); setShowForm(true); }} className="gap-2 self-start sm:self-auto" size="sm">
           <Plus className="h-4 w-4" /> Create Event
         </Button>
       </div>
 
-      {/* Status filter pills with counts */}
-      <div className="flex flex-wrap gap-2 shrink-0">
+      {/* Status + search + filters bar */}
+      <div className="flex flex-wrap items-center gap-2 px-4 md:px-6 py-2 border-b border-border bg-background shrink-0">
         <button
           onClick={() => setStatusFilter("all")}
-          className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${statusFilter === "all" ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:bg-secondary"}`}
+          className={`px-3 py-1 rounded-full text-xs font-medium border transition-all ${statusFilter === "all" ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:bg-secondary"}`}
         >
-          All <span className="ml-1 opacity-70">({events.length})</span>
+          All ({countAll})
         </button>
         {ALL_STATUSES.map(s => (
           <button
             key={s}
             onClick={() => setStatusFilter(s)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${statusFilter === s ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:bg-secondary"}`}
+            className={`px-3 py-1 rounded-full text-xs font-medium border transition-all ${statusFilter === s ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:bg-secondary"}`}
           >
-            {s} <span className="ml-1 opacity-70">({countForStatus(s)})</span>
+            {s} ({countForStatus(s)})
           </button>
         ))}
-      </div>
-
-      {/* Search + Manager/Sales filters */}
-      <div className="flex flex-col sm:flex-row gap-2 shrink-0">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search events..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
-        </div>
-        <Select value={managerFilter} onValueChange={setManagerFilter}>
-          <SelectTrigger className="w-44 h-9 text-xs"><SelectValue placeholder="Event Manager" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Managers</SelectItem>
-            {allManagers.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Select value={salesFilter} onValueChange={setSalesFilter}>
-          <SelectTrigger className="w-44 h-9 text-xs"><SelectValue placeholder="Sales Owner" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Sales</SelectItem>
-            {allSalesOwners.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </div>
-
-      {/* Side-by-side layout */}
-      {filtered.length === 0 ? (
-        <EmptyState icon={PartyPopper} title="No events found" description="Create your first event" action={<Button onClick={() => setShowForm(true)}>Create Event</Button>} />
-      ) : (
-        <div className="flex gap-4 flex-1 min-h-0">
-          <div className={`flex flex-col gap-2 overflow-y-auto transition-all duration-300 ${selectedEvent ? "w-full md:w-80 lg:w-96 shrink-0" : "w-full"}`}>
-            {filtered.map(event => (
-              <EventCard key={event.id} event={event} selected={selectedEvent?.id === event.id} onClick={() => handleSelect(event)} />
-            ))}
+        <div className="flex gap-2 ml-auto flex-wrap">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            <Input placeholder="Search events..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 h-8 text-xs w-48" />
           </div>
+          <Select value={managerFilter} onValueChange={setManagerFilter}>
+            <SelectTrigger className="h-8 text-xs w-auto min-w-[130px]"><SelectValue placeholder="All Managers" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Managers</SelectItem>
+              {allManagers.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={salesFilter} onValueChange={setSalesFilter}>
+            <SelectTrigger className="h-8 text-xs w-auto min-w-[110px]"><SelectValue placeholder="All Sales" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Sales</SelectItem>
+              {allSalesOwners.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* Grid + detail pane */}
+      {filtered.length === 0 ? (
+        <div className="flex-1 flex items-center justify-center">
+          <EmptyState icon={PartyPopper} title="No events found" description="Create your first event" action={<Button onClick={() => setShowForm(true)}>Create Event</Button>} />
+        </div>
+      ) : (
+        <div className="flex flex-1 min-h-0 overflow-hidden">
+          {/* Card grid */}
+          <div className={`flex flex-col overflow-hidden ${selectedEvent ? "md:w-[55%] lg:w-[50%] md:shrink-0" : "flex-1"} flex-1 md:flex-none`}>
+            <div className="flex-1 overflow-y-auto px-4 md:px-6 py-3 pb-6">
+              <div className={`grid gap-3 ${selectedEvent ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"}`}>
+                {filtered.map(event => (
+                  <EventCard key={event.id} event={event} selected={selectedEvent?.id === event.id} onClick={() => handleSelect(event)} />
+                ))}
+              </div>
+            </div>
+          </div>
+          {/* Detail pane */}
           {selectedEvent && (
-            <div className="hidden md:flex flex-1 rounded-xl border border-border bg-card overflow-hidden min-h-[500px]">
-              <EventDetailPane event={selectedEvent} onEdit={handleEdit} />
+            <div className="hidden md:flex flex-1 overflow-hidden border-l border-border bg-card">
+              <EventDetailPane event={selectedEvent} onEdit={handleEdit} onDelete={handleDelete} onRefresh={loadEvents} />
             </div>
           )}
         </div>
@@ -153,7 +174,7 @@ export default function Events() {
 
       <EventFormDialog open={showForm} onOpenChange={setShowForm} event={editingEvent} onSave={handleSave} users={users} />
       <MobileFullPage open={!!selectedEvent} onClose={() => setSelectedEvent(null)}>
-        <EventDetailPane event={selectedEvent} onEdit={(ev) => { setSelectedEvent(null); handleEdit(ev); }} />
+        <EventDetailPane event={selectedEvent} onEdit={(ev) => { setSelectedEvent(null); handleEdit(ev); }} onDelete={(ev) => { setSelectedEvent(null); handleDelete(ev); }} onRefresh={loadEvents} />
       </MobileFullPage>
     </div>
   );

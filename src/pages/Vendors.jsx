@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Link } from "react-router-dom";
-import { Plus, Store, Search, Star } from "lucide-react";
+import { Plus, Store, Search, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import EmptyState from "../components/EmptyState";
@@ -32,6 +32,9 @@ export default function Vendors() {
     return matchSearch && matchCategory;
   });
 
+  const [user, setUser] = useState(null);
+  useEffect(() => { base44.auth.me().then(setUser).catch(() => {}); }, []);
+
   const handleSave = async (data) => {
     if (editingVendor) {
       await base44.entities.Vendor.update(editingVendor.id, data);
@@ -40,6 +43,14 @@ export default function Vendors() {
     }
     setShowForm(false);
     setEditingVendor(null);
+    loadVendors();
+  };
+
+  const handleDelete = async (id, e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!window.confirm("Delete this vendor? This cannot be undone.")) return;
+    await base44.entities.Vendor.delete(id);
     loadVendors();
   };
 
@@ -80,24 +91,34 @@ export default function Vendors() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map(vendor => (
-            <Link key={vendor.id} to={`/vendors/${vendor.id}`} className="rounded-xl bg-card border border-border p-5 hover:shadow-lg transition-all hover:border-primary/30">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="font-semibold">{vendor.vendor_name}</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5">{vendor.category} • {vendor.city}</p>
+            <div key={vendor.id} className="relative group rounded-xl bg-card border border-border p-5 hover:shadow-lg transition-all hover:border-primary/30">
+              <Link to={`/vendors/${vendor.id}`} className="block">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h3 className="font-semibold">{vendor.vendor_name}</h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">{vendor.category} • {vendor.city}</p>
+                  </div>
+                  <span className="text-xs bg-secondary px-2 py-0.5 rounded-full">{vendor.price_range}</span>
                 </div>
-                <span className="text-xs bg-secondary px-2 py-0.5 rounded-full">{vendor.price_range}</span>
-              </div>
-              <div className="mt-3 flex items-center gap-4 text-xs text-muted-foreground">
-                <div className="flex items-center gap-1">
-                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                  <span className="font-medium text-foreground">{vendor.avg_rating || "-"}</span>
+                <div className="mt-3 flex items-center gap-4 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-1">
+                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                    <span className="font-medium text-foreground">{vendor.avg_rating || "-"}</span>
+                  </div>
+                  <span>{vendor.events_worked || 0} events</span>
+                  {vendor.contact_person && <span>{vendor.contact_person}</span>}
                 </div>
-                <span>{vendor.events_worked || 0} events</span>
-                {vendor.contact_person && <span>{vendor.contact_person}</span>}
-              </div>
-              {vendor.phone && <p className="text-xs text-muted-foreground mt-2">📞 {vendor.phone}</p>}
-            </Link>
+                {vendor.phone && <p className="text-xs text-muted-foreground mt-2">📞 {vendor.phone}</p>}
+              </Link>
+              {user?.role === "admin" && (
+                <button
+                  onClick={(e) => handleDelete(vendor.id, e)}
+                  className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 h-7 w-7 rounded-full bg-destructive/10 hover:bg-destructive/20 flex items-center justify-center transition-all"
+                >
+                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                </button>
+              )}
+            </div>
           ))}
         </div>
       )}

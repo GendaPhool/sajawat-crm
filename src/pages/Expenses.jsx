@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useNavigate } from "react-router-dom";
-import { Receipt, Search } from "lucide-react";
+import { Receipt, Search, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import StatusBadge from "../components/StatusBadge";
@@ -24,6 +25,17 @@ export default function Expenses() {
   const [vendorFilter, setVendorFilter] = useState("all");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
+
+  const [user, setUser] = useState(null);
+  useEffect(() => { base44.auth.me().then(setUser).catch(() => {}); }, []);
+
+  const handleDeleteExpense = async (id, e) => {
+    e.stopPropagation();
+    if (!window.confirm("Delete this expense?")) return;
+    await base44.entities.Expense.delete(id);
+    const [newExpenses] = await Promise.all([base44.entities.Expense.list("-created_date", 500)]);
+    setExpenses(newExpenses);
+  };
 
   useEffect(() => {
     Promise.all([
@@ -159,10 +171,11 @@ export default function Expenses() {
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">Status</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground hidden lg:table-cell">Method</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground hidden lg:table-cell">Date</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map(exp => (
+                  {user?.role === "admin" && <th className="text-right py-3 px-4"></th>}
+                  </tr>
+                  </thead>
+                  <tbody>
+                  {filtered.map(exp => (
                   <tr
                     key={exp.id}
                     className="border-b last:border-0 hover:bg-secondary/20 cursor-pointer transition-colors"
@@ -175,8 +188,15 @@ export default function Expenses() {
                     <td className="py-3 px-4"><StatusBadge status={exp.payment_status} /></td>
                     <td className="py-3 px-4 hidden lg:table-cell text-muted-foreground">{exp.payment_method || "-"}</td>
                     <td className="py-3 px-4 hidden lg:table-cell text-muted-foreground">{exp.expense_date || "-"}</td>
+                    {user?.role === "admin" && (
+                      <td className="py-3 px-4 text-right">
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive opacity-60 hover:opacity-100" onClick={(e) => handleDeleteExpense(exp.id, e)}>
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </td>
+                    )}
                   </tr>
-                ))}
+                  ))}
               </tbody>
             </table>
           </div>
